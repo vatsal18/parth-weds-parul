@@ -408,8 +408,9 @@ const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).
   r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; });
   await Promise.all([...r.n.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } })); };
 { const seed = $('#loader'), jobs = [...ART.map(u => [picture(u), 1]), [Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))), 1], [later(readyMusic() || Promise.resolve(), 25000), 5], [paint ? later(paint.world, 45000) : Promise.resolve(), 4], ...parts.map(r => [furnish(r), .5])];
-  let got = 0, seen = 0, then = performance.now(); const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
-  const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = got / all; then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 4, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));
+  let got = 0, seen = 0, then = performance.now(); const from = then, LEAST = 2000; // never shorter than two seconds, and as long as it takes beyond that
+  const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
+  const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = Math.min(got / all, (now_ - from) / (LEAST - 450)); then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 9, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));
     if (seen < .9999) return requestAnimationFrame(grow); setTimeout(() => { ready = true; tick = 0; arrive(); fetchSong(); document.documentElement.classList.add('ready'); setTimeout(() => seed.remove(), 1600); }, 450); }; requestAnimationFrame(grow); }
 
 /* ---------- one loop ---------- */
