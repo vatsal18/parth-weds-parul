@@ -52,8 +52,8 @@ html:not(.js) #opening,html:not(.js) .chamber,html:not(.js) #heart,html:not(.js)
 .art{position:absolute;left:-4%;right:-4%;bottom:calc(var(--vh)*7);height:calc(var(--vh)*35);display:flex;align-items:flex-end;justify-content:center}
 .art .main{display:block;max-width:100%;max-height:100%}
 .beside{display:none;margin-left:calc(var(--k)*50vh);margin-right:calc(var(--k)*-50vh)}
-@media(min-aspect-ratio:3/4){.beside{display:flex}}
-.chamber:not(.near) *,.chamber:not(.near) *::after{animation-play-state:paused!important}
+@media(min-aspect-ratio:3/4){.beside{display:flex}}@media(max-aspect-ratio:4/3){.beside.far{display:none}}
+.chamber:not(.live) *,.chamber:not(.live) *::after,.away *,.away *::after{animation-play-state:paused!important}
 
 #haldi,#haldi .where,#haldi .day b,#letter .signed{color:#5c0d1f}#haldi .ground{background:linear-gradient(#f9c74a,#f0a127 60%,#e58a1c)}
 #haldi .strand{position:absolute;top:calc(var(--vh)*-52);height:calc(var(--vh)*27);transform-origin:50% 0;animation:swing 3.6s ease-in-out infinite alternate}
@@ -124,10 +124,10 @@ dt{font:400 calc(var(--u)*5)/1 Elsie,Georgia,serif;margin-top:calc(var(--vh)*2.4
 html:not(.js) .rail{position:static;transform:none}html:not(.js) .rail::before,html:not(.js) .look{display:none}html:not(.js) .rail>div{position:static}
 /* gold leaf: important words are gilded, edged, and now and then catch the light */
 .foil{position:relative;--leaf:linear-gradient(#fffaf0 12%,#ffedc4 42%,#ffcb70 68%,#fff0cc 92%);--ray:#fff;text-shadow:0 .022em 0 #a3602a,0 .05em .07em rgba(28,0,8,.5)}
-.foil::after{content:attr(data-t);content:attr(data-t)/"";position:absolute;inset:0;padding:inherit;white-space:pre;text-align:center;text-shadow:none;color:transparent;background:linear-gradient(105deg,transparent 44%,var(--ray) 50%,transparent 56%) 130% 0/320% 100% no-repeat,var(--leaf);-webkit-background-clip:text;background-clip:text;animation:ray 5.5s ease-in-out var(--wait,0s) infinite}
+.foil::after{content:attr(data-t);content:attr(data-t)/"";position:absolute;inset:0;padding:inherit;white-space:pre;text-align:center;text-shadow:none;color:transparent;background:linear-gradient(105deg,transparent 44%,var(--ray) 50%,transparent 56%) 130% 0/320% 100% no-repeat,var(--leaf);-webkit-background-clip:text;background-clip:text;animation:ray 1.87s ease-in-out calc(.99s + var(--wait,0s))}.foil.again::after{animation-delay:3.63s}.foil.again.odd::after{animation-name:ray2}
 .board .foil,#haldi .foil,#letter .foil,#dress .foil{--leaf:linear-gradient(#8f1532 10%,#5c0d1f 50%,#7d1230 90%);--ray:#ffb03a;text-shadow:0 .025em 0 rgba(255,236,190,.75)}
 .day .foil{--wait:.5s}.signed.foil{--wait:.8s}.name~.name.foil,.weds~.name.foil{--wait:.35s}#farewell .when.foil{--wait:.8s}
-@keyframes ray{0%,18%{background-position:130% 0,0 0}52%,100%{background-position:-30% 0,0 0}}
+@keyframes ray{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}@keyframes ray2{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}
 
 /* paintings in parts: every piece moves in its own way */
 .box{position:relative;flex:none;max-width:100%}.box>img{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -183,16 +183,17 @@ html:not(.js) .rail{position:static;transform:none}html:not(.js) .rail::before,h
 /* he breathes, listens, blinks and sways his trunk; the petals behind him open as the scene arrives */
 .shri{position:relative;height:100%;aspect-ratio:860/820;flex:none}.shri img{position:absolute;left:0;top:0;width:100%;height:100%}
 .lord{position:absolute;inset:0;transform-origin:50% 66%;animation:nod 7s ease-in-out infinite alternate}
-.shri .ear{transform-origin:66% 47%;animation:ear 3.4s ease-in-out infinite}.shri .ear.left{transform:translateX(-32%) scaleX(-1);animation-name:earl}
-.shri .trunk{transform-origin:50% 49%;animation:trunk 4.6s ease-in-out infinite alternate}
-.shri .lids{animation:blink 5.6s linear infinite}
+.shri .body{left:30.2778%;top:0.2911%;width:39.4444%;height:69.4323%}.shri .feet{left:5.8333%;top:81.0771%;width:88.3333%;height:16.4483%}
+.shri .ear{left:63.8889%;top:27.3654%;width:28.4722%;height:47.4527%;transform-origin:7.4146% 41.3773%;animation:ear 3.4s ease-in-out infinite}.shri .ear.left{transform:translateX(-112.3902%) scaleX(-1);animation-name:earl}
+.shri .trunk{left:27.3611%;top:48.3261%;width:29.7222%;height:42.7948%;transform-origin:76.1682% 1.5748%;animation:trunk 4.6s ease-in-out infinite alternate}
+.shri .lids{left:32.9167%;top:45.4148%;width:34.1667%;height:5.968%;animation:blink 5.6s linear infinite}
 .fan{position:absolute;inset:0;transform-origin:50% 40%;animation:breathe 4.2s ease-in-out infinite alternate}
 .shri .fan img{left:45.35%;top:2.9%;width:9.3%;height:37.32%;transform-origin:50% 100%;transform:rotate(calc(var(--k)*var(--o,1)*13.5deg)) scale(calc(.55 + .45*var(--o,1)))}
 .shower{position:absolute;left:-4%;right:-4%;top:calc(var(--vh)*-10);height:calc(var(--vh)*50);pointer-events:none}.shower{--drop:48}
 .shower i{position:absolute;top:0;left:var(--x);width:calc(var(--u)*var(--z));aspect-ratio:.62;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:var(--c);opacity:0;animation:fall var(--t) linear var(--d) infinite}
 @keyframes nod{from{transform:rotate(-.9deg)}to{transform:rotate(1.1deg) translateY(-.6%)}}
 @keyframes ear{0%,30%,100%{transform:none}12%{transform:rotate(3deg) scaleX(.9)}21%{transform:rotate(-1deg) scaleX(1.02)}65%{transform:rotate(1.4deg) scaleX(.96)}}
-@keyframes earl{0%,30%,100%{transform:translateX(-32%) scaleX(-1)}12%{transform:translateX(-32%) scaleX(-1) rotate(3deg) scaleX(.9)}21%{transform:translateX(-32%) scaleX(-1) rotate(-1deg) scaleX(1.02)}65%{transform:translateX(-32%) scaleX(-1) rotate(1.4deg) scaleX(.96)}}
+@keyframes earl{0%,30%,100%{transform:translateX(-112.3902%) scaleX(-1)}12%{transform:translateX(-112.3902%) scaleX(-1) rotate(3deg) scaleX(.9)}21%{transform:translateX(-112.3902%) scaleX(-1) rotate(-1deg) scaleX(1.02)}65%{transform:translateX(-112.3902%) scaleX(-1) rotate(1.4deg) scaleX(.96)}}
 @keyframes trunk{from{transform:rotate(-3.2deg)}to{transform:rotate(4.2deg)}}
 @keyframes blink{0%,91.9%,96.1%,100%{opacity:0}92.6%,95.4%{opacity:1}}
 @keyframes breathe{from{transform:scale(.985)}to{transform:scale(1.045)}}
@@ -201,7 +202,7 @@ html:not(.js) .rail{position:static;transform:none}html:not(.js) .rail::before,h
 .kin{margin-top:calc(var(--u)*2.6);font-size:max(15px,calc(var(--u)*2.5));line-height:1.5;text-wrap:balance}
 /* music, only when a guest asks for it */
 #music{position:fixed;z-index:40;left:calc(50% - 24px);bottom:calc(4px + env(safe-area-inset-bottom));width:48px;height:48px;padding:9px;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#music svg{display:block;width:100%;height:100%;overflow:visible}#music .sound{opacity:0;transition:opacity .3s}#music[aria-pressed=true] .sound{opacity:1}#music[aria-pressed=true] .note{animation:sway 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+#music svg{position:absolute;left:9px;top:9px;width:30px;height:30px;overflow:visible}#music .sound{opacity:0;transition:opacity .3s}#music[aria-pressed=true] .sound{opacity:1}#music[aria-pressed=true] .note{animation:sway 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}
 /* the timer: digits keep fixed places, so nothing shifts as it runs */
 .timer{display:grid;grid-template-columns:repeat(4,1fr);width:max(216px,calc(var(--u)*37));margin-top:calc(var(--u)*4);line-height:1}.timer:empty{display:none}
 .timer>div{display:flex;flex-direction:column;align-items:center}

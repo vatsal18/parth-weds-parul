@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=14';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=15';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -303,7 +303,7 @@ const rise = (n, a, d = 3) => { css(n, 'opacity', fx(a)); css(n, 'transform', `t
 const words = []; document.querySelectorAll('.letter').forEach(n => { n.setAttribute('aria-label', n.textContent); n.innerHTML = n.innerHTML.trim().split(/<br\s*\/?>/).map(l => l.trim().split(/\s+/).map(w => `<span aria-hidden="true">${w}</span>`).join(' ')).join('<br>'); words.push(...n.querySelectorAll('span')); });
 const parts = rooms.map((n, i) => { css(n, 'zIndex', 20 - i); return { n, ground: n.querySelector('.ground'), frame: n.querySelector('.frame'), arch: n.querySelector('.frame').appendChild(document.createElement('canvas')), inside: n.querySelector('.inside'), h: n.querySelector('h2'), lines: [...n.querySelectorAll('.inside>p')], art: n.querySelector('.art'), rail: n.querySelector('.rail'), lamps: n.querySelector('.lamps'), map: n.querySelector('.map'), pin: n.querySelector('.pin') }; });
 // wide screens see the neighbouring arches too, so each gets its own painting
-const widen = () => { rooms.forEach((r, i) => { parts[i].arts = null; const a = r.querySelector('.art'); if (a) for (const k of [-2, -1, 1, 2]) { const c = a.cloneNode(true); c.className = 'art beside'; c.style.setProperty('--k', k); fresh(c, parts[i]); a.parentNode.append(c); } });
+const widen = () => { rooms.forEach((r, i) => { parts[i].arts = null; const a = r.querySelector('.art'); if (a) for (const k of [-2, -1, 1, 2]) { const c = a.cloneNode(true); c.className = Math.abs(k) > 1 ? 'art beside far' : 'art beside'; c.style.setProperty('--k', k); fresh(c, parts[i]); a.parentNode.append(c); } });
   // and the wardrobe carries on past both ends
   const all = [...document.querySelectorAll('.rail>div')]; for (const [from, to] of [[LOOKS - 2, -2], [LOOKS - 1, -1], [0, LOOKS], [1, LOOKS + 1]]) { const c = all[from].cloneNode(true); c.className = 'again'; c.setAttribute('aria-hidden', 'true'); c.style.setProperty('--i', to); fresh(c, parts[DRESS]); all[0].parentNode.append(c); } };
 const fresh = (c, room) => { c.querySelectorAll('.h').forEach(h => h.removeAttribute('style')); if (room.begun) c.querySelectorAll('[data-src]').forEach(n => { n.src = n.dataset.src; n.removeAttribute('data-src'); }); };
@@ -315,9 +315,10 @@ const ends = () => { const h = canvas.clientHeight || innerHeight; return Math.m
 function score(S, walk = 0) {
   const o = step(.04, .62, S); css(intro, 'visibility', o > .999 ? 'hidden' : 'visible'); css(intro, 'transform', `scale(${fx(1 - o * .5)})`); css(intro, 'opacity', fx(1 - step(.45, 1, o))); // the board is drawn up to its knot as the curtain opens
   css($('#heart'), 'visibility', S > 7.2 && S < 9 ? 'visible' : 'hidden'); css($('#heart'), 'opacity', fx(1 - step(8.13, 8.41, S))); css(heart[0], '--w', fx(step(7.22, 7.62, S))); css(heart[1], 'opacity', fx(step(7.5, 7.76, S))); css(heart[2], '--w', fx(step(7.64, 8.04, S)));
+  for (const [n, seen] of [[intro, o <= .999], [$('#heart'), S > 7.2 && S < 9], [$('#farewell'), S > LAKE]]) n.classList.toggle('away', !seen);
   const big = ends();
   parts.forEach((r, i) => { r.arts = r.arts || [...r.n.querySelectorAll('.art')];
-    const q = S - FIRST - i * STAY, last_ = i === parts.length - 1, on = q > (i ? -.8 : -.75) && q < (last_ ? 1.08 : STAY); css(r.n, 'visibility', on ? 'visible' : 'hidden'); const near = q > -1.4 && q < STAY + .9; r.n.classList.toggle('near', near); hangArch(r, near); if (!on) return;
+    const q = S - FIRST - i * STAY, last_ = i === parts.length - 1, on = q > (i ? -.8 : -.75) && q < (last_ ? 1.08 : STAY); css(r.n, 'visibility', on ? 'visible' : 'hidden'); const near = q > -1.4 && q < STAY + .9; r.n.classList.toggle('near', near); r.n.classList.toggle('live', on); hangArch(r, near); if (!on) return;
     const e = step(-.8, 0, q), l = last_ ? 0 : clamp((q - HOLD) / (STAY - HOLD));
     if (!i) css(r.n, 'clipPath', e < 1 ? `circle(${fx(clamp((q + .75) / .7) ** 2.2 * 75)}% at 50% 50%)` : 'none');
     css(r.frame, 'transformOrigin', l > 0 || !i ? '50% 58%' : '50% 100%'); css(r.frame, 'transform', `scale(${fx(l > 0 ? 1 + (big - 1) * l ** 2.3 : i ? .94 + .06 * step(-.8, -.35, q) : 1.3 - .3 * e)})`);
@@ -424,7 +425,7 @@ const rail = $('.rail'); let at = null, swing = 0, S = null, t0 = 0, clock = 0, 
 const stops = [8.1, ...rooms.slice(0, DRESS).map((_, i) => FIRST + i * STAY + .35), ...Array.from({ length: LOOKS }, (_, k) => LAST + k * WALK / (LOOKS - 1)), ...rooms.slice(DRESS + 1).map((_, i) => LAST + (i + 1) * STAY + WALK + .35), END + WALK], SLOW = 5.8;
 let aim = -1, pace = 0, rested = 0; // aim: the stop being walked to; -1 is the welcome
 const goal = () => aim < 0 ? 0 : stops[aim], settled = () => rested > (aim === 0 ? .9 : .5);
-const step1 = d => { const to = clamp(aim + 1 + d, 0, stops.length) - 1; if (to === aim || !ready || at === null || !settled()) return; aim = to; rested = 0; pace *= .25; };
+const step1 = d => { const to = clamp(aim + 1 + d, 0, stops.length) - 1; if (to === aim || !ready || at === null || !settled()) return; aim = to; rested = 0; pace *= .25; wakeUp(); };
 { let id = null, x0 = 0, y0 = 0, used = false, touches = new Set();
   addEventListener('pointerdown', e => { if (e.button) return; touches.add(e.pointerId); if (touches.size > 1) { used = true; return; } id = e.pointerId; x0 = e.clientX; y0 = e.clientY; used = false; });
   addEventListener('pointermove', e => { if (e.pointerId !== id || used) return; const dx = x0 - e.clientX, dy = y0 - e.clientY, far = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (far > 16 || far < -32) { used = true; step1(Math.sign(far)); } }); // back asks for a little more, so an unsteady tap never goes back
@@ -449,12 +450,16 @@ addEventListener('pointermove', e => { if (S !== null && S < .62) shove += clamp
 const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * .31 + 1) * 5 + Math.sin(clock * 2.1) * 1.6, push = shove; shove = 0;
   leanV += (-lean * 4.2 - leanV * .42 + air) * dt + push * .16; lean = clamp(lean + leanV * dt, -9, 9); turnV += (-turn_ * 2.6 - turnV * .5 + Math.sin(clock * .57 + 2) * 26) * dt + push * .5; turn_ = clamp(turn_ + turnV * dt, -24, 24);
   css(board, 'transform', `perspective(900px) rotate(${lean.toFixed(3)}deg) rotateY(${turn_.toFixed(2)}deg)`); for (const d of drops) { d.v += ((-lean * 1.5 - d.a) * d.k - d.v * 1.5) * dt - leanV * .5 * dt * 8; d.a = clamp(d.a + d.v * dt, -26, 26); css(d.n, 'transform', `rotate(${d.a.toFixed(2)}deg)`); } };
+// each gleam over the gold lettering is one short crossing, then a true rest
+addEventListener('animationend', e => { if (!/^ray2?$/.test(e.animationName)) return; const c = e.target.classList; c.add('again'); c.toggle('odd', e.animationName === 'ray'); });
+// a room that has come to rest needs looking at only a few times a second; a touch wakes it at once
+let nap = 0; const wakeUp = () => { if (nap) { clearTimeout(nap); nap = 0; requestAnimationFrame(frame); } };
 function frame(t) {
-  requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
+  if (idle > 150 && S > FIRST + .02 && S < LAKE + HOLD && aim >= 0 && at === goal()) nap = setTimeout(() => { nap = 0; requestAnimationFrame(frame); }, 200); else requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
   const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
   pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at > FIRST + .36 && at < FIRST + STAY + .3 ? (at < FIRST + .85 ? 1.5 : .85) : at >= FIRST + STAY + .3 && at < FIRST + 2 * STAY + .3 ? 1.45 : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
   // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
-  rested = Math.abs(goal() - at) < .04 && ready ? rested + dt : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
+  rested = Math.abs(goal() - at) < .04 && ready ? rested + clamp(raw, dt, .3) : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
   const most = still ? 99 : pace * dt;
   at += clamp((g - at) * (still ? 1 : 1 - Math.exp(-dt * 5)), -most, most); if (Math.abs(g - at) < .0004) at = g;
   const was = S, walk = clamp((at - LAST) / WALK) * WALK; S = at - walk; wind += (clamp((at - old) / dt * .8, -1.6, 1.6) - wind) * (1 - Math.exp(-dt * 3));
