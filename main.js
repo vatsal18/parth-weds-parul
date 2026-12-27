@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=6';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -441,7 +441,7 @@ const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * 
 function frame(t) {
   requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
   const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
-  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .42 : .8) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
+  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
   // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
   rested = Math.abs(goal() - at) < .04 && ready ? rested + dt : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
   const most = still ? 99 : pace * dt;
