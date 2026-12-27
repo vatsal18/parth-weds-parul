@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=22';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=23';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -314,6 +314,11 @@ const hangArch = (r, near) => { const c = r.arch, h = canvas.clientHeight, w = i
 // when a room comes to rest a light runs once along the gold of its arch, from one foot over the crown to the other. a single light serves every room
 const gilt = document.createElement('div'); gilt.className = 'gilt'; gilt.innerHTML = '<img alt="">'; let lit = null;
 const gild = (r, rest) => { if (still) return; if (!rest) gilt.classList.add('off'); if (rest && r !== lit) { lit = r; if (!r) return; if (!gilt.firstChild.src) gilt.firstChild.src = 'img/light.webp'; gilt.classList.remove('on', 'off'); r.frame.append(gilt); void gilt.offsetWidth; gilt.classList.add('on'); } };
+// the two buttons stand in the corners of the screen, but never across a pillar: under the arches each steps to the nearest clear floor
+let arched = null; const besideArch = v => { const key = v && `${innerWidth} ${canvas.clientHeight}`; if (key === arched) return; arched = key; document.documentElement.classList.toggle('arched', !!v); if (!v) return;
+  const b = $('#play'), w = b.offsetWidth, gap = parseFloat(getComputedStyle(b).right) || 16, H = canvas.clientHeight || innerHeight, half = H * .2112 - gap; let x = gap;
+  for (let k = -Math.ceil(innerWidth / H); k <= 0; k++) { const mid = innerWidth / 2 + k * H / 2; if (x + w <= mid + half) { x = Math.max(x, mid - half); break; } }
+  document.documentElement.style.setProperty('--step', `${(x - gap).toFixed(1)}px`); };
 const ends = () => { const h = canvas.clientHeight || innerHeight; return Math.max(2.6, innerWidth / (h * .5 * .84) * 1.35); };
 function score(S, walk = 0) {
   const o = step(.04, .62, S); css(intro, 'visibility', o > .999 ? 'hidden' : 'visible'); css(intro, 'transform', `scale(${fx(1 - o * .5)})`); css(intro, 'opacity', fx(1 - step(.45, 1, o))); // the board is drawn up to its knot as the curtain opens
@@ -490,7 +495,7 @@ function frame(t) {
   at += clamp((g - at) * (still ? 1 : 1 - Math.exp(-dt * 5)), -most, most); if (Math.abs(g - at) < .0004) at = g;
   const was = S, walk = clamp((at - LAST) / WALK) * WALK; S = at - walk; wind += (clamp((at - old) / dt * .8, -1.6, 1.6) - wind) * (1 - Math.exp(-dt * 3));
   if (at !== old && ready && !still) { const L = LAKE + WALK, past = v => old < v && at >= v, before = v => old > v && at <= v; if (past(.1) || before(1) || past(L + .16) || past(L + 1.26) || before(L + 2.1) || before(L + .92)) rustle(at < 2 ? 1.7 : 1.3); } // the silk is heard whenever a curtain is drawn
-  gild(ready && S > FIRST && S < LAKE + HOLD ? parts[Math.floor((S - FIRST) / STAY)] : null, at === g);
+  besideArch(S > FIRST - .3 && S < LAKE + 1.05); gild(ready && S > FIRST && S < LAKE + HOLD ? parts[Math.floor((S - FIRST) / STAY)] : null, at === g);
   if (at !== old || !tick) score(S, walk); tick++; idle = at === old ? idle + 1 : 0;
   if (S < .62 && !still) swingBoard(dt);
   if (S >= LAST - 1 && S < LAST + STAY && rail) { swing += (wind * 2.6 - swing) * (1 - Math.exp(-dt * 6)); css(rail, '--lean', still ? '0' : swing.toFixed(2)); } // the clothes trail behind the rail

@@ -97,7 +97,7 @@ html:not(.js) #opening,html:not(.js) .chamber,html:not(.js) #heart,html:not(.js)
 @media(max-height:700px){.swing{top:calc(var(--k)*14)}}
 @media(max-height:620px){.swing{top:calc(var(--k)*6)}#letter .inside{padding-bottom:58px}.letter.lead{line-height:1.38}.letter.vow{font-size:18.5px;margin-top:14px}#letter .signed{margin-top:13px}}
 @media(max-height:480px){#letter .inside{padding-bottom:12px}.letter.lead{font-size:11.5px;line-height:1.3;white-space:nowrap}.letter.vow{font-size:14.5px;margin-top:7px}#letter .signed{font-size:12px;margin-top:6px}}
-#letter .art:not(.beside){display:none}#letter .art{height:calc(var(--vh)*17);bottom:calc(var(--vh)*7)}
+#letter .art:not(.beside){display:none}#letter .art{height:calc(var(--vh)*17);bottom:max(84px,calc(var(--vh)*7))}
 #map .ground{background:linear-gradient(#114f50,#0d3f42 60%,#092f33)}
 #map .inside{padding-top:calc(var(--vh)*21)}
 #map .when{margin-top:calc(var(--u)*1.4)}
@@ -135,9 +135,9 @@ html:not(.js) .rail{position:static;transform:none}html:not(.js) .rail::before,h
 /* paintings in parts: every piece moves in its own way */
 .box{position:relative;flex:none;max-width:100%}.box>img{position:absolute;left:0;top:0;width:100%;height:100%}
 .bowl{width:100%;aspect-ratio:760/460}.pot{height:94%;aspect-ratio:560/640}.drum{width:100%;aspect-ratio:760/480}.ponds{height:100%;aspect-ratio:900/420}.mor{width:94%;aspect-ratio:1/.84}
-.gleam{position:absolute;inset:0;overflow:hidden}.gleam::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(255,250,225,.5) 50%,transparent);transform:translateX(-120%);animation:gleam 5s ease-in-out 1s infinite}
-.bowl .gleam{clip-path:inset(20% 0 19.5% 0)}.near .bowl .gleam{-webkit-mask:url(img/urli.webp) 0 0/100% 100%;mask:url(img/urli.webp) 0 0/100% 100%}.near .pot .gleam{-webkit-mask:url(img/kalash.webp) 0 0/100% 100%;mask:url(img/kalash.webp) 0 0/100% 100%}
-@keyframes gleam{0%,20%{transform:translateX(-120%)}60%,100%{transform:translateX(340%)}}
+.gleam{position:absolute;inset:0;overflow:hidden}.gleam::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,250,225,.14) 22%,rgba(255,250,225,.5) 50%,rgba(255,250,225,.14) 78%,transparent);transform:translateX(-150%) skewX(-12deg);animation:gleam 5s ease-in-out 1s infinite}
+.near .bowl .gleam{-webkit-mask:url(img/urli.webp) 0 0/100% 100%,linear-gradient(transparent 18%,#000 28%,#000 66%,transparent 79%);-webkit-mask-composite:source-in;mask:url(img/urli.webp) 0 0/100% 100%,linear-gradient(transparent 18%,#000 28%,#000 66%,transparent 79%);mask-composite:intersect}.near .pot .gleam{-webkit-mask:url(img/kalash.webp) 0 0/100% 100%;mask:url(img/kalash.webp) 0 0/100% 100%}
+@keyframes gleam{0%,20%{transform:translateX(-150%) skewX(-12deg)}60%,100%{transform:translateX(350%) skewX(-12deg)}}
 /* haldi: marigolds ride the turmeric water, and more drop in */
 .float,.float>*{position:absolute}.float{inset:0}
 .float img{width:9.8%;aspect-ratio:1;left:var(--x);top:var(--y);animation:bob 2.6s ease-in-out var(--d) infinite alternate}
@@ -235,9 +235,9 @@ html:not(.js) #drape{display:none}
 #start svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#start span{position:relative;font:400 max(24px,min(6.3vw,calc(var(--vh)*3.8)))/1 Elsie,Georgia,serif;white-space:nowrap}
 #start:active{scale:.97}.started #start{opacity:0;visibility:hidden;pointer-events:none}
 .stud{--in:16px;position:fixed;z-index:40;bottom:var(--in);width:max(50px,calc(var(--vh)*6.2));aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
-.started .stud{opacity:1;visibility:visible;transition:opacity 1.4s .9s,visibility 0s .9s}
-/* the same small gap from the side and from the bottom, on every screen */
-#music{left:var(--in)}#play{right:var(--in)}@media(min-width:900px){.stud{--in:22px}}
+.started .stud{opacity:1;visibility:visible;transition:opacity 1.4s .9s,visibility 0s .9s,transform 1.1s cubic-bezier(.45,0,.2,1)}
+/* the same small gap from the side and from the bottom. where there is an arch they step just inside it, clear of its pillars (--step, from main.js) */
+#music{left:var(--in)}#play{right:var(--in)}.arched #music{transform:translateX(var(--step,0))}.arched #play{transform:translateX(calc(var(--step,0px)*-1))}@media(min-width:900px){.stud{--in:22px}}
 @media(max-height:700px) and (max-aspect-ratio:3/4){.stud{--in:14px;width:46px}:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-3.6)}}
 .stud svg{display:block;width:100%;height:100%;overflow:visible}.rose{fill:#5f0d20;stroke:#f1c266;stroke-width:1.8;stroke-linejoin:round}.bead{fill:none;stroke:#f1c266;stroke-width:1.1;stroke-dasharray:.01 3.236;stroke-linecap:round;stroke-width:1.7}
 .stud:active .rose{fill:#8a1a33}:is(#start,.stud):focus-visible{outline:3px solid #fff0d2;outline-offset:3px;border-radius:14px}
