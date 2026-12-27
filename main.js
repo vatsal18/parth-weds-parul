@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=8';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=9';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;

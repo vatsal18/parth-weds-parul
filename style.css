@@ -195,7 +195,7 @@ html:not(.js) .rail{position:static;transform:none}html:not(.js) .rail::before,h
 .timer span{margin-top:calc(var(--u)*.5);font-size:max(12px,calc(var(--u)*1.65));color:#f3cfae}
 /* the last page reads in three beats: the names, the day, then the clock */
 #farewell{justify-content:flex-start;padding-top:calc(var(--vh)*6.5)}
-#farewell .couple{display:flex;flex-direction:column;align-items:center;padding:0 .4em}#farewell .name{font-size:calc(var(--u)*12.4);line-height:.98}#farewell .weds{font-size:calc(var(--u)*3.4);margin:.18em 0 .27em}
+#farewell .couple{display:flex;flex-direction:column;align-items:center;padding:0 .4em}#farewell .name{font-size:calc(var(--u)*12.4);line-height:.98}#farewell .weds{font-size:calc(var(--u)*5.09);margin:.26em 0 .38em}
 #farewell .when{margin-top:calc(var(--u)*3.2);font:400 calc(var(--u)*4.3)/1.1 Elsie,Georgia,serif}
 @keyframes hang{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
@@ -238,3 +238,4 @@ html:not(.js) #cue{display:none}
 .ready #loader{opacity:0;pointer-events:none}.ready #loader svg{transform:scale(1.25)}
 .js:not(.ready) .board,.js:not(.ready) .board *{animation-play-state:paused!important}.js:not(.ready) #music{opacity:0}#music{transition:opacity .8s 1s}
 html:not(.js) #loader{display:none}@media(prefers-reduced-motion:reduce){#loader .petals path{animation:none}}
+@media(min-aspect-ratio:3/4){#farewell{padding-top:calc(var(--vh)*4)}#farewell .name{font-size:calc(var(--u)*11)}#farewell .weds{font-size:calc(var(--u)*4.51)}#farewell .when{margin-top:calc(var(--u)*2.6)}.timer{margin-top:calc(var(--u)*3)}}
