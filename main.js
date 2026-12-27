@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=11';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=12';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -298,7 +298,7 @@ paint.world = later.then(async () => {
 const memo = new WeakMap(), css = (n, k, v) => { let m = memo.get(n); if (!m) memo.set(n, m = {}); if (m[k] === v) return; m[k] = v; k[0] === '-' ? n.style.setProperty(k, v) : n.style[k] = v; }, fx = n => n.toFixed(4);
 // gold leaf is laid over the letters themselves, so the words stay ordinary text underneath
 document.querySelectorAll('.board .name,.chamber h2,.day b,.signed,#heart .name,#farewell .name,#farewell .when').forEach(n => { n.classList.add('foil'); n.dataset.t = n.innerHTML.replace(/<br\s*\/?>/g, '\n').replace(/&amp;/g, '&').trim(); });
-const intro = $('#opening'), heart = [...$('#heart').children], bye = [...$('#farewell').children], drape = $('#drape'), pair = $('#pair'); document.querySelectorAll('#heart .name,.chamber h2,#farewell .couple').forEach(n => n.classList.add('ink'));
+const intro = $('#opening'), heart = [...$('#heart').children], bye = [...$('#farewell').children], drape = $('#drape'), us = $('.us'); document.querySelectorAll('#heart .name,.chamber h2,#farewell .couple').forEach(n => n.classList.add('ink'));
 const rise = (n, a, d = 3) => { css(n, 'opacity', fx(a)); css(n, 'transform', `translate3d(0,${fx((1 - a) * d)}vh,0)`); };
 const words = []; document.querySelectorAll('.letter').forEach(n => { n.setAttribute('aria-label', n.textContent); n.innerHTML = n.innerHTML.trim().split(/<br\s*\/?>/).map(l => l.trim().split(/\s+/).map(w => `<span aria-hidden="true">${w}</span>`).join(' ')).join('<br>'); words.push(...n.querySelectorAll('span')); });
 const parts = rooms.map((n, i) => { css(n, 'zIndex', 20 - i); return { n, ground: n.querySelector('.ground'), frame: n.querySelector('.frame'), arch: n.querySelector('.frame').appendChild(document.createElement('canvas')), inside: n.querySelector('.inside'), h: n.querySelector('h2'), lines: [...n.querySelectorAll('.inside>p')], art: n.querySelector('.art'), rail: n.querySelector('.rail'), lamps: n.querySelector('.lamps'), map: n.querySelector('.map'), pin: n.querySelector('.pin') }; });
@@ -325,14 +325,13 @@ function score(S, walk = 0) {
     if (r.h) css(r.h, '--w', fx(step(-.64, -.3, q))); r.lines.forEach((n, j) => rise(n, step(-.62 + j * .03, -.36 + j * .03, q))); if (r.art) r.arts.forEach(n => rise(n, step(-.72, -.32, q), 6)); if (r.lamps) css(r.lamps, 'transform', `translate3d(0,${fx((1 - step(-.74, -.25, q)) * -34)}vh,0)`);
     r.arts.forEach(n => css(n, '--o', fx(step(-.55, .15, q))));
     if (r.rail) { const w = clamp(walk / WALK) * (LOOKS - 1), k = Math.min(LOOKS - 2, w | 0); css(r.rail, '--at', fx(k + step(.24, .76, w - k))); }
-    if (r.n.id === 'letter') words.forEach((w, j) => { const a = step(-.55 + j * .007, -.35 + j * .007, q); css(w, 'opacity', fx(.12 + .88 * a)); });
+    if (r.n.id === 'letter') words.forEach((w, j) => { const a = step(-.55 + j * .007, -.35 + j * .007, q); css(w, 'opacity', fx(.12 + .88 * a)); }), css(us, '--b', fx(step(-.6, -.3, q))), css(us, '--c', fx(step(-.5, .12, q)));
     if (r.pin) { const a = clamp((q + .4) / .35), y = 1 - (1 - a) ** 3; css(r.pin, 'transform', `translate3d(0,${fx((y - 1) * 26)}vh,0)`); css(r.pin, 'opacity', fx(step(0, .3, a))); }
     if (r.map) { const a = step(-.72, -.25, q); css(r.map, 'transform', `translate3d(0,${fx((1 - a) * 8)}vh,0)`); css(r.map.querySelector('img'), 'transform', `scale(${fx(1.25 - .25 * a)})`); }
     if (r.n.id === 'mehendi') hands.forEach((h, j) => css(h, '--d', fx(step(-.62 + j * .02, -.3 + j * .025, q))));
   });
   // the curtain of the opening is drawn over the wardrobe, and parts again on the lake at night
   const z = S - LAKE, shut = z < 1.1 ? step(.12, .95, z) : 1 - step(1.24, 2.2, z); css(drape, 'visibility', shut > .002 ? 'visible' : 'hidden'); if (shut > .002) [...drape.children].forEach((n, i) => css(n, 'transform', `translate3d(${fx((1 - shut) * (i ? 62 : -62))}%,0,0) scaleX(${fx(.3 + .7 * shut)})`));
-  css(pair, 'visibility', z > 1.9 ? 'visible' : 'hidden'); css(pair, '--b', fx(step(1.95, 2.7, z))); css(pair, '--c', fx(step(2.25, 3.3, z)));
   css($('#farewell'), 'visibility', z > 3 ? 'visible' : 'hidden'); css(bye[0], '--w', fx(step(3.1, 3.65, z))); rise(bye[1], step(3.5, 3.8, z)); rise(bye[2], step(3.7, 4, z));
 }
 
@@ -411,9 +410,8 @@ const later = (p, ms) => Promise.race([p.catch(() => { }), new Promise(r => setT
 const ART = 'bay0 bay1 bay2 buttis couple couple-front couple-her-lids couple-his-lids curtain dhol diya feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel urli'.split(' ').map(n => `img/${n}.webp`);
 const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).catch(() => null); r.frame.dataset.on = 1;
   r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; });
-  await hang(r.n); };
-const hang = box => Promise.all([...box.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } }));
-{ const seed = $('#loader'), jobs = [...ART.map(u => [picture(u), 1]), [Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))), 1], [later(readyMusic() || Promise.resolve(), 25000), 5], [paint ? later(paint.world, 45000) : Promise.resolve(), 4], ...parts.map(r => [furnish(r), .5]), [hang(pair), .5]];
+  await Promise.all([...r.n.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } })); };
+{ const seed = $('#loader'), jobs = [...ART.map(u => [picture(u), 1]), [Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))), 1], [later(readyMusic() || Promise.resolve(), 25000), 5], [paint ? later(paint.world, 45000) : Promise.resolve(), 4], ...parts.map(r => [furnish(r), .5])];
   let got = 0, seen = 0, then = performance.now(); const from = then, LEAST = 2000; // never shorter than two seconds, and as long as it takes beyond that
   const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
   const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = Math.min(got / all, (now_ - from) / (LEAST - 450)); then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 9, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));
