@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=7';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=8';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -372,7 +372,8 @@ document.querySelectorAll('.shower').forEach(n => { const c = n.dataset.c.split(
    a short opening clip is ready early so nothing waits for the whole song, which slips in underneath at the very same sample.
    every start, stop, repeat and change of tab is a slow swell, never a cut. over the last scene each firework is heard, softly, from its own side of the sky */
 let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
-{ const btn = $('#music'), Ctx = window.AudioContext || window.webkitAudioContext, FULL = .28, SKY = .42, LEAD = 1.1; let ctx, gain, sky, shots, clip, whole, begun = false, wanted = true, asked = false, off = 0, last = 0; btn.hidden = !Ctx; // LEAD: the recording is silent until here
+let rustle = () => { };
+{ const btn = $('#music'), Ctx = window.AudioContext || window.webkitAudioContext, FULL = .28, SKY = .42, SILK = .2, LEAD = 1.1; let ctx, gain, sky, cloth, shots, clip, whole, begun = false, wanted = true, asked = false, off = 0, last = 0; btn.hidden = !Ctx; // LEAD: the recording is silent until here
   const sound = (u, k = 0) => fetch(u).catch(e => { if (k > 2) throw e; return new Promise(r => setTimeout(r, 1200)).then(() => fetch(u)); }).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)));
   readyMusic = () => { if (Ctx) { wake(); clip ||= sound(btn.dataset.opening).catch(e => { clip = null; throw e; }); clip.then(() => { if (!begun && !asked && ctx.state === 'running') { quiet(); play(2.4, 1); } }, () => { }); } return clip; }; fetchSong = () => { if (Ctx) { wake(); whole ||= sound(btn.dataset.song).catch(e => { whole = null; throw e; }); whole.catch(() => { }); } return whole; };
   const fade = (v, secs, soft = 1.6) => { const t = ctx.currentTime, a = gain.gain.value, up = v > a, c = new Float32Array(129); // slow at both ends, and gentlest near silence, where the ear is keenest
@@ -385,6 +386,9 @@ let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
     return buf; };
   burst = (x, near) => { if (!wanted || !shots || ctx.state !== 'running' || near < .05 || ctx.currentTime - last < .5) return; const t = last = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner && ctx.createStereoPanner(); src.buffer = shots[Math.random() * shots.length | 0]; src.playbackRate.value = .85 + Math.random() * .35; g.gain.value = near * (.55 + Math.random() * .45);
     src.connect(g); if (p) { p.pan.value = clamp(x, -1, 1) * .7; g.connect(p).connect(sky); } else g.connect(sky); src.start(t + .12); };
+  rustle = (secs = 1.5) => { if (!wanted || !ctx || ctx.state !== 'running') return; const t = ctx.currentTime, sr = ctx.sampleRate, n = sr * secs | 0, buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0); let lo = 0, fold = 0, to = 1;
+    for (let i = 0; i < n; i++) { if (i % (sr * .055 | 0) === 0) to = .35 + Math.random() * .65; fold += (to - fold) * .0011; const w = Math.random() * 2 - 1; lo += (w - lo) * .32; d[i] = (lo * .8 + w * .2) * fold * Math.sin(Math.PI * (i / n) ** .7) ** 1.6; } // the folds catch and slip as they are drawn
+    const src = ctx.createBufferSource(), hi = ctx.createBiquadFilter(), top = ctx.createBiquadFilter(); hi.type = 'highpass'; hi.frequency.value = 650; top.type = 'lowpass'; top.frequency.setValueAtTime(1900, t); top.frequency.linearRampToValueAtTime(4200, t + secs * .5); top.frequency.linearRampToValueAtTime(1700, t + secs); src.buffer = buf; cloth.gain.cancelScheduledValues(t); cloth.gain.setValueAtTime(SILK, t); src.connect(hi).connect(top).connect(cloth); src.start(t); };
   const voice = (buf, from, at, rise, fall) => { // one playing of a recording, with its own rise and fall
     const src = ctx.createBufferSource(), env = ctx.createGain(), end = at + buf.duration - from; src.buffer = buf; src.connect(env).connect(gain); env.gain.setValueAtTime(0, at); env.gain.linearRampToValueAtTime(1, at + rise); env.gain.setValueAtTime(1, end - fall); env.gain.setTargetAtTime(0, end - fall, fall / 5); src.start(at, from); return { src, env, end }; };
   const round = (buf, from, at, rise) => { voice(buf, from, at, rise, 9).src.onended = () => round(buf, LEAD, ctx.currentTime + .9, 4); };
@@ -393,8 +397,8 @@ let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
     if (from < a.duration - 3.2) { round(all, from, at, .04); one.env.gain.cancelScheduledValues(at); one.env.gain.setValueAtTime(1, at); one.env.gain.linearRampToValueAtTime(0, at + .04); one.src.stop(at + .1); } else round(all, a.duration - 3, Math.max(at, one.end - 1), 3); };
   const show = v => { wanted = v; btn.setAttribute('aria-pressed', v); };
   const play = async (secs = 4, soft) => { show(true); clearTimeout(off); ctx.resume(); try { readyMusic(); await clip; if (!wanted) return; if (!begun) begin().catch(() => { }); sky.gain.setTargetAtTime(SKY, ctx.currentTime, .6); fade(FULL, secs, soft); } catch { show(false); } };
-  const hush = (secs = 4) => { fade(0, secs); sky.gain.setTargetAtTime(0, ctx.currentTime, secs / 5); clearTimeout(off); off = setTimeout(() => { ctx.suspend(); }, secs * 1000 + 150); };
-  const wake = () => { if (!ctx) { ctx = new Ctx(); [gain, sky] = [0, 0].map(() => { const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination); return g; }); } };
+  const hush = (secs = 4) => { fade(0, secs); cloth.gain.setTargetAtTime(0, ctx.currentTime, .15); sky.gain.setTargetAtTime(0, ctx.currentTime, secs / 5); clearTimeout(off); off = setTimeout(() => { ctx.suspend(); }, secs * 1000 + 150); };
+  const wake = () => { if (!ctx) { ctx = new Ctx(); [gain, sky, cloth] = [0, 0, 0].map(() => { const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination); return g; }); } };
   btn.addEventListener('click', () => { quiet(); wake(); asked = true; if (wanted && begun) { show(false); hush(); } else begun ? play() : play(2.4, 1); });
   const first = e => { if (btn.contains(e.target) || navigator.userActivation && !navigator.userActivation.hasBeenActive) return; quiet(); wake(); play(2.4, 1); }, taps = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], quiet = () => taps.forEach(n => removeEventListener(n, first, true)); if (Ctx) taps.forEach(n => addEventListener(n, first, true));
   document.addEventListener('visibilitychange', () => { if (begun && wanted) document.hidden ? hush(1.5) : play(4); }); }
@@ -411,7 +415,7 @@ const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).
   let got = 0, seen = 0, then = performance.now(); const from = then, LEAST = 2000; // never shorter than two seconds, and as long as it takes beyond that
   const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
   const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = Math.min(got / all, (now_ - from) / (LEAST - 450)); then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 9, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));
-    if (seen < .9999) return requestAnimationFrame(grow); setTimeout(() => { ready = true; tick = 0; arrive(); fetchSong(); document.documentElement.classList.add('ready'); setTimeout(() => seed.remove(), 1600); }, 450); }; requestAnimationFrame(grow); }
+    if (seen < .9999) return requestAnimationFrame(grow); setTimeout(() => { const n = place_.back(); if (n !== null) { aim = n; at = stops[n]; rested = 0; } awake(); ready = true; tick = 0; arrive(); fetchSong(); document.documentElement.classList.add('ready'); setTimeout(() => seed.remove(), 1600); }, 450); }; requestAnimationFrame(grow); }
 
 /* ---------- one loop ---------- */
 const rail = $('.rail'); let at = null, swing = 0, S = null, t0 = 0, clock = 0, wind = 0, idle = 0, on = false, slow = 0, n = 0, tick = 0;
@@ -433,6 +437,13 @@ addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) retur
 // one turn of a wheel is one scene too, and a trackpad's glide counts once
 { let last = 0, size = 0; addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, now_ = performance.now(), a = Math.abs(v), glide = now_ - last < 120 && a <= size * 1.3; last = now_; size = a; if (!glide && a > 1) step1(Math.sign(v)); }, { passive: false }); }
 const cue = $('#cue');
+const place_ = { key: 'page', keep() { try { sessionStorage.setItem(this.key, `${aim} ${Date.now()}`); } catch { } }, clear() { try { sessionStorage.removeItem(this.key); } catch { } },
+  back() { try { const [n, t] = (sessionStorage.getItem(this.key) || '').split(' ').map(Number); this.clear(); return Date.now() - t < 36e5 * 6 && Number.isInteger(n) && n >= 0 && n < stops.length ? n : null; } catch { return null; } } };
+let gone_ = false; $('.go').addEventListener('click', () => { gone_ = true; }); // closing or reloading the page starts afresh; being dropped, or leaving through the map, does not
+document.addEventListener('visibilitychange', () => { if (!ready) return; if (document.hidden) place_.keep(); else { place_.clear(); gone_ = false; } }); addEventListener('pagehide', () => { if (!gone_) place_.clear(); });
+// the screen stays lit while the invitation is being read, and may sleep again after five quiet minutes
+let lamp = null, dusk = 0; const awake = () => { clearTimeout(dusk); dusk = setTimeout(() => { if (lamp) lamp.release().catch(() => { }); lamp = null; }, 3e5); if (lamp || document.hidden || !navigator.wakeLock) return; lamp = 1; navigator.wakeLock.request('screen').then(l => { lamp = l; l.addEventListener('release', () => { if (lamp === l) lamp = null; }); }, () => { lamp = null; }); };
+addEventListener('pointerdown', () => { if (ready) awake(); }); document.addEventListener('visibilitychange', () => { if (ready && !document.hidden) awake(); });
 const board = $('.board'), drops = [...document.querySelectorAll('.tassel-drop')].map((n, i) => ({ n, a: 0, v: 0, k: 30 + i * 37 % 17 })); let lean = 5, leanV = 0, turn_ = 0, turnV = 0, shove = 0;
 addEventListener('pointermove', e => { if (S !== null && S < .62) shove += clamp(e.movementX || 0, -30, 30); }, { passive: true }); // a finger or a mouse brushing past sets it swinging
 const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * .31 + 1) * 5 + Math.sin(clock * 2.1) * 1.6, push = shove; shove = 0;
@@ -447,6 +458,7 @@ function frame(t) {
   const most = still ? 99 : pace * dt;
   at += clamp((g - at) * (still ? 1 : 1 - Math.exp(-dt * 5)), -most, most); if (Math.abs(g - at) < .0004) at = g;
   const was = S, walk = clamp((at - LAST) / WALK) * WALK; S = at - walk; wind += (clamp((at - old) / dt * .8, -1.6, 1.6) - wind) * (1 - Math.exp(-dt * 3));
+  if (at !== old && ready && !still) { const L = LAKE + WALK, past = v => old < v && at >= v, before = v => old > v && at <= v; if (past(.1) || before(1) || past(L + .16) || past(L + 1.26) || before(L + 2.1) || before(L + .92)) rustle(at < 2 ? 1.7 : 1.3); } // the silk is heard whenever a curtain is drawn
   if (at !== old || !tick) score(S, walk); tick++; idle = at === old ? idle + 1 : 0;
   if (S < .62 && !still) swingBoard(dt);
   if (S >= LAST - 1 && S < LAST + STAY && rail) { swing += (wind * 2.6 - swing) * (1 - Math.exp(-dt * 6)); css(rail, '--lean', still ? '0' : swing.toFixed(2)); } // the clothes trail behind the rail
