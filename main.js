@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=20';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=21';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -380,12 +380,15 @@ document.querySelectorAll('.shower').forEach(n => { const c = n.dataset.c.split(
    every start, stop, repeat and change of tab is a slow swell, never a cut. over the last scene each firework is heard, softly, from its own side of the sky */
 let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
 let rustle = () => { };
+let started = false; // nothing plays until the guest says so
+// a button answers when the finger lifts from it, even one that trembled on the way
+const press = (b, f) => { let done = -1e9; b.addEventListener('pointerup', e => { const r = b.getBoundingClientRect(); if (e.button || e.clientX < r.left - 14 || e.clientX > r.right + 14 || e.clientY < r.top - 14 || e.clientY > r.bottom + 14) return; done = performance.now(); f(); }); b.addEventListener('click', () => { if (performance.now() - done > 600) f(); }); };
 { const btn = $('#music'), Ctx = window.AudioContext || window.webkitAudioContext, FULL = .28, SKY = .42, SILK = .2, LEAD = 1.1; let ctx, gain, sky, cloth, shots, clip, begun = false, wanted = true, asked = false, off = 0, last = 0; btn.hidden = !Ctx; // LEAD: the recording is silent until here
   // the song comes in eleven pieces, each beginning a second before the last one ends. only the next one is ever needed, and a lost piece is asked for until it comes
   const PIECES = 11, EACH = 18, bytes = [], nap_ = ms => new Promise(r => setTimeout(r, ms));
   const fetched = k => bytes[k] ||= (async () => { for (let n = 0; ; n++) { try { const r = await fetch(`audio/song-${k}.mp3`); if (r.ok) return await r.arrayBuffer(); } catch { } await nap_(Math.min(6000, 700 * 1.6 ** n)); } })();
   const piece = async k => { for (let n = 0; ; n++) { try { const b = (await fetched(k)).slice(0); return await new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)); } catch { delete bytes[k]; await nap_(Math.min(6000, 1000 * 1.6 ** n)); } } };
-  readyMusic = () => { if (Ctx) { wake(); clip ||= piece(0); clip.then(() => { if (!begun && !asked && ctx.state === 'running') { quiet(); play(2.4, 1); } }); } return clip; };
+  readyMusic = () => { if (Ctx) { wake(); clip ||= piece(0); clip.then(() => { if (started && !begun && !asked && ctx.state === 'running') { quiet(); play(2.4, 1); } }); } return clip; };
   fetchSong = async () => { if (Ctx) for (let k = 1; k < PIECES; k++) await fetched(k); };
   const fade = (v, secs, soft = 1.6) => { const t = ctx.currentTime, a = gain.gain.value, up = v > a, c = new Float32Array(129); // slow at both ends, and gentlest near silence, where the ear is keenest
     for (let i = 0; i < 129; i++) { const x = (up ? i : 128 - i) / 128; c[i] = Math.min(a, v) + Math.abs(v - a) * (x * x * (3 - 2 * x)) ** soft; } gain.gain.cancelScheduledValues(t); gain.gain.setValueCurveAtTime(c, t + .01, secs); };
@@ -415,8 +418,8 @@ let rustle = () => { };
   const wake = () => { if (!ctx) { ctx = new Ctx(); [gain, sky, cloth] = [0, 0, 0].map(() => { const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination); return g; }); ctx.addEventListener('statechange', revive); } };
   // a call, a lock screen or a battery saver can halt the sound: whenever it may, it takes itself up again
   const revive = () => { if (begun && wanted && !document.hidden && ctx.state !== 'running') ctx.resume().catch(() => { }); }; for (const n of ['pointerup', 'touchend', 'focus', 'pageshow']) addEventListener(n, revive, true);
-  btn.addEventListener('click', () => { quiet(); wake(); asked = true; if (wanted && begun) { show(false); hush(); } else begun ? play() : play(2.4, 1); });
-  const first = e => { if (btn.contains(e.target) || navigator.userActivation && !navigator.userActivation.hasBeenActive) return; quiet(); wake(); play(2.4, 1); }, taps = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], quiet = () => taps.forEach(n => removeEventListener(n, first, true)); if (Ctx) taps.forEach(n => addEventListener(n, first, true));
+  press(btn, () => { quiet(); wake(); asked = true; if (wanted && begun) { show(false); hush(); } else begun ? play() : play(2.4, 1); });
+  const first = e => { if (btn.contains(e.target) || !started && !$('#start').contains(e.target) || navigator.userActivation && !navigator.userActivation.hasBeenActive) return; quiet(); wake(); play(2.4, 1); }, taps = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], quiet = () => taps.forEach(n => removeEventListener(n, first, true)); if (Ctx) taps.forEach(n => addEventListener(n, first, true));
   document.addEventListener('visibilitychange', () => { if (begun && wanted) document.hidden ? hush(1.5) : play(4); }); }
 
 /* ---------- everything first ----------
@@ -431,32 +434,39 @@ const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).
   let got = 0, seen = 0, then = performance.now(); const from = then, LEAST = 2000; // never shorter than two seconds, and as long as it takes beyond that
   const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
   const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = Math.min(got / all, (now_ - from) / (LEAST - 450)); then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 9, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));
-    if (seen < .9999) return requestAnimationFrame(grow); setTimeout(() => { const n = place_.back(); if (n !== null) { aim = n; at = stops[n]; rested = 0; } awake(); ready = true; tick = 0; arrive(); fetchSong(); document.documentElement.classList.add('ready'); setTimeout(() => seed.remove(), 1600); }, 450); }; requestAnimationFrame(grow); }
+    if (seen < .9999) return requestAnimationFrame(grow); setTimeout(() => { const n = place_.back(); if (n !== null) { aim = came = n; at = stops[n]; rested = 0; begin_(); } awake(); ready = true; tick = 0; arrive(); fetchSong(); document.documentElement.classList.add('ready'); setTimeout(() => seed.remove(), 1600); }, 450); }; requestAnimationFrame(grow); }
 
 /* ---------- one loop ---------- */
 const rail = $('.rail'); let at = null, swing = 0, S = null, t0 = 0, clock = 0, wind = 0, idle = 0, on = false, slow = 0, n = 0, tick = 0;
-/* one gesture, one scene. any swipe, short or long, or a tap, moves exactly one stop, and the scene then plays by itself.
-   nothing depends on how far a finger travels, and whatever is touched while a scene is moving changes nothing */
+/* the story tells itself: each scene stays long enough to be read, then opens onto the next. pause holds it, play takes it up again.
+   a swipe still turns one scene, forwards or back, for a guest who would like to look again; a stray tap does nothing */
 const stops = [8.1, ...rooms.slice(0, DRESS).map((_, i) => FIRST + i * STAY + .35), ...Array.from({ length: LOOKS }, (_, k) => LAST + k * WALK / (LOOKS - 1)), ...rooms.slice(DRESS + 1).map((_, i) => LAST + (i + 1) * STAY + WALK + .35), END + WALK], SLOW = 5.8;
-let aim = -1, pace = 0, rested = 0; // aim: the stop being walked to; -1 is the welcome
+let aim = -1, came = -1, pace = 0, rested = 0, playing = true, held = false; // aim: the stop being walked to; -1 is the welcome
 const goal = () => aim < 0 ? 0 : stops[aim], settled = () => rested > (aim === 0 ? .9 : .5);
-const step1 = d => { const to = clamp(aim + 1 + d, 0, stops.length) - 1; if (to === aim || !ready || at === null || !settled()) return; aim = to; rested = 0; pace *= .25; wakeUp(); };
+// how long each scene is held, in seconds: the names, the blessing, the letter, five functions, the venue, its map, then the outfits
+const STAYS = [3.8, 6.2, 7.8, 6.6, 6.6, 6.6, 6.6, 6.6, 4.8, 7, ...Array.from({ length: LOOKS }, (_, k) => k ? 3.1 : 4)], END_ = stops.length - 1;
+const show_ = v => { playing = v; const b = $('#play'); b.classList.toggle('paused', !v); b.setAttribute('aria-label', v ? 'Pause' : 'Play'); };
+const begin_ = () => { started = true; document.documentElement.classList.add('started'); };
+const again = () => { const v = $('#veil'); v.classList.add('down'); setTimeout(() => { came = -1; aim = 0; at = 0; pace = rested = 0; held = false; wakeUp(); setTimeout(() => v.classList.remove('down'), 250); }, 850); };
+press($('#start'), () => { if (started || !ready) return; begin_(); if (document.activeElement === $('#start')) $('#play').focus({ preventScroll: true }); came = -1; aim = 0; rested = 0; pace *= .25; wakeUp(); });
+press($('#play'), () => { if (!started || at === null) return; if (playing) { show_(false); // paused on the way: a room goes back to, or on to, whichever scene is nearer; the long walks simply stop where they are
+    if (at !== goal()) { if (came < 0 || aim === END_ || came === END_) held = true; else if (Math.abs(at - stops[came]) < Math.abs(stops[aim] - at) * .82) { [aim, came] = [came, aim]; rested = 0; pace *= .25; } } }
+  else { show_(true); held = false; if (aim === END_ && at === goal()) again(); else if (rested > 1) rested = Math.max(rested, (STAYS[aim] || 0) - .8); } wakeUp(); });
+const step1 = d => { if (!started) return; if (held) { if (d > 0) held = false; return wakeUp(); } const to = clamp(aim + d, 0, END_); if (to === aim || !ready || at === null || !settled()) return; came = aim; aim = to; rested = 0; pace *= .25; wakeUp(); };
 { let id = null, x0 = 0, y0 = 0, used = false, touches = new Set();
-  addEventListener('pointerdown', e => { if (e.button) return; touches.add(e.pointerId); if (touches.size > 1) { used = true; return; } id = e.pointerId; x0 = e.clientX; y0 = e.clientY; used = false; });
+  addEventListener('pointerdown', e => { if (e.button) return; if (e.target.closest('button')) { id = null; used = false; return; } touches.add(e.pointerId); if (touches.size > 1) { used = true; return; } id = e.pointerId; x0 = e.clientX; y0 = e.clientY; used = false; });
   addEventListener('pointermove', e => { if (e.pointerId !== id || used) return; const dx = x0 - e.clientX, dy = y0 - e.clientY, far = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (far > 16 || far < -32) { used = true; step1(Math.sign(far)); } }); // back asks for a little more, so an unsteady tap never goes back
-  const lift = e => { touches.delete(e.pointerId); if (e.pointerId !== id) return; id = null; if (e.type === 'pointerup' && !used && !e.target.closest('a,button')) step1(1); };
+  const lift = e => { touches.delete(e.pointerId); if (e.pointerId !== id) return; id = null; };
   addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   addEventListener('click', e => { if (used && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true); addEventListener('dragstart', e => e.preventDefault()); // a swipe that begins on the map stays a swipe
-  addEventListener('touchmove', e => { if (e.touches.length < 2 && e.cancelable) e.preventDefault(); }, { passive: false });
-  $('#cue').addEventListener('click', () => step1(1)); }
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const on_ = e.target.closest && e.target.closest('a,button'), d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key] || (!on_ && (e.key === ' ' || e.key === 'Enter') ? (e.shiftKey ? -1 : 1) : 0); if (d) { e.preventDefault(); if (!e.repeat) step1(d); } });
+  addEventListener('touchmove', e => { if (e.touches.length < 2 && e.cancelable) e.preventDefault(); }, { passive: false }); }
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const on_ = e.target.closest && e.target.closest('a,button'), d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key] || 0; if (!on_ && !e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); $(started ? '#play' : '#start').click(); } if (d) { e.preventDefault(); if (!e.repeat) step1(d); } });
 // one turn of a wheel is one scene too, and a trackpad's glide counts once
 { let last = 0, size = 0; addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, now_ = performance.now(), a = Math.abs(v), glide = now_ - last < 120 && a <= size * 1.3; last = now_; size = a; if (!glide && a > 1) step1(Math.sign(v)); }, { passive: false }); }
-const cue = $('#cue');
-const place_ = { key: 'page', keep() { try { sessionStorage.setItem(this.key, `${aim} ${Date.now()}`); } catch { } }, clear() { try { sessionStorage.removeItem(this.key); } catch { } },
-  back() { try { const [n, t] = (sessionStorage.getItem(this.key) || '').split(' ').map(Number); this.clear(); return Date.now() - t < 36e5 * 6 && Number.isInteger(n) && n >= 0 && n < stops.length ? n : null; } catch { return null; } } };
-let gone_ = false; $('.go').addEventListener('click', () => { gone_ = true; }); // closing or reloading the page starts afresh; being dropped, or leaving through the map, does not
-document.addEventListener('visibilitychange', () => { if (!ready) return; if (document.hidden) place_.keep(); else { place_.clear(); gone_ = false; } }); addEventListener('pagehide', () => { if (!gone_) place_.clear(); });
+const place_ = { key: 'page', keep() { try { sessionStorage.setItem(this.key, `${aim} ${Date.now()} ${+playing}`); } catch { } }, clear() { try { sessionStorage.removeItem(this.key); } catch { } },
+  back() { try { const [n, t, p] = (sessionStorage.getItem(this.key) || '').split(' ').map(Number); this.clear(); if (p === 0) show_(false); return Date.now() - t < 36e5 * 6 && Number.isInteger(n) && n >= 0 && n < stops.length ? n : null; } catch { return null; } } };
+let gone_ = false, shut = false; $('.go').addEventListener('click', () => { gone_ = true; }); // closing or reloading the page starts afresh; being dropped, or leaving through the map, does not
+document.addEventListener('visibilitychange', () => { if (!ready) return; if (document.hidden) { if (!shut) place_.keep(); } else { place_.clear(); gone_ = false; rested = Math.min(rested, 1); } }); addEventListener('pagehide', () => { if (!gone_) { shut = true; place_.clear(); } }); addEventListener('pageshow', () => { shut = false; });
 // the screen stays lit while the invitation is being read, and may sleep again after five quiet minutes
 let lamp = null, dusk = 0; const awake = () => { clearTimeout(dusk); dusk = setTimeout(() => { if (lamp) lamp.release().catch(() => { }); lamp = null; }, 3e5); if (lamp || document.hidden || !navigator.wakeLock) return; lamp = 1; navigator.wakeLock.request('screen').then(l => { lamp = l; l.addEventListener('release', () => { if (lamp === l) lamp = null; }); }, () => { lamp = null; }); };
 addEventListener('pointerdown', () => { if (ready) awake(); }); document.addEventListener('visibilitychange', () => { if (ready && !document.hidden) awake(); });
@@ -472,10 +482,10 @@ let nap = 0; const wakeUp = () => { if (nap) { clearTimeout(nap); nap = 0; reque
 function frame(t) {
   if (idle > 150 && S > FIRST + .02 && S < LAKE + HOLD && aim >= 0 && at === goal()) nap = setTimeout(() => { nap = 0; requestAnimationFrame(frame); }, 200); else requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
   const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
-  const hall = (at - FIRST) % STAY; // every room opens onto the next at the same unhurried walk
-  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at > FIRST + .34 && at < LAST ? (hall > .34 && hall < (back ? .94 : .5) ? (back ? 1.5 : 3) : at > LAST - 1.2 ? .37 : .45) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
-  // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
-  rested = Math.abs(goal() - at) < .04 && ready ? rested + clamp(raw, dt, .3) : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 5 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_);
+  if (held) pace *= Math.exp(-dt * 9); // brought gently to a stop
+  else { const hall = (at - FIRST) % STAY; // every room opens onto the next at the same unhurried walk
+  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at > FIRST + .34 && at < LAST ? (hall > .34 && hall < (back ? .94 : .5) ? (back ? 1.5 : 3) : at > LAST - 1.2 ? .37 : .45) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); } // unhurried through the opening, and slowest where the lotus opens on the names
+  rested = Math.abs(goal() - at) < .04 && ready ? rested + clamp(raw, dt, .3) : 0; if (started && playing && aim >= 0 && at === g) { if (aim === END_) { if (rested > 1) show_(false); } else if (rested > STAYS[aim]) step1(1); } // the last scene rests with play showing, which begins the story again
   const most = still ? 99 : pace * dt;
   at += clamp((g - at) * (still ? 1 : 1 - Math.exp(-dt * 5)), -most, most); if (Math.abs(g - at) < .0004) at = g;
   const was = S, walk = clamp((at - LAST) / WALK) * WALK; S = at - walk; wind += (clamp((at - old) / dt * .8, -1.6, 1.6) - wind) * (1 - Math.exp(-dt * 3));

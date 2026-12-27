@@ -96,6 +96,7 @@ html:not(.js) #opening,html:not(.js) .chamber,html:not(.js) #heart,html:not(.js)
 /* short screens: the swing hangs higher and the words close up, so the jewels stay clear of them */
 @media(max-height:700px){.swing{top:calc(var(--k)*14)}}
 @media(max-height:620px){.swing{top:calc(var(--k)*6)}#letter .inside{padding-bottom:58px}.letter.lead{line-height:1.38}.letter.vow{font-size:18.5px;margin-top:14px}#letter .signed{margin-top:13px}}
+@media(max-height:480px){#letter .inside{padding-bottom:12px}.letter.lead{font-size:11.5px;line-height:1.3;white-space:nowrap}.letter.vow{font-size:14.5px;margin-top:7px}#letter .signed{font-size:12px;margin-top:6px}}
 #letter .art:not(.beside){display:none}#letter .art{height:calc(var(--vh)*17);bottom:calc(var(--vh)*7)}
 #map .ground{background:linear-gradient(#114f50,#0d3f42 60%,#092f33)}
 #map .inside{padding-top:calc(var(--vh)*21)}
@@ -202,9 +203,6 @@ html:not(.js) .rail{position:static;transform:none}html:not(.js) .rail::before,h
 @keyframes fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:.95}50%{transform:translate3d(calc(var(--u)*3),calc(var(--vh)*var(--drop)*.5),0) rotate(200deg) scaleX(.5)}84%{opacity:.95}100%{opacity:0;transform:translate3d(calc(var(--u)*-2),calc(var(--vh)*var(--drop)),0) rotate(420deg)}}
 .bless{font:400 calc(var(--u)*3.45)/1.38 Elsie,Georgia,serif;text-wrap:balance}
 .kin{margin-top:calc(var(--u)*2.6);font-size:max(15px,calc(var(--u)*2.5));line-height:1.5;text-wrap:balance}
-/* music, only when a guest asks for it */
-#music{position:fixed;z-index:40;left:calc(50% - 24px);bottom:calc(4px + env(safe-area-inset-bottom));width:48px;height:48px;padding:9px;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#music svg{position:absolute;left:9px;top:9px;width:30px;height:30px;overflow:visible}#music .sound{opacity:0;transition:opacity .3s}#music[aria-pressed=true] .sound{opacity:1}#music[aria-pressed=true] .note{animation:sway 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}
 /* the timer: digits keep fixed places, so nothing shifts as it runs */
 .timer{display:grid;grid-template-columns:repeat(4,1fr);width:max(216px,calc(var(--u)*37));margin-top:calc(var(--u)*4);line-height:1}.timer:empty{display:none}
 .timer>div{display:flex;flex-direction:column;align-items:center}
@@ -231,17 +229,22 @@ html:not(.js) #drape{display:none}
 /* one gesture is one scene: the page itself never scrolls, and two fingers can still enlarge it */
 .js,.js body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .js,.js *{touch-action:pinch-zoom}.js .map{pointer-events:none}
-/* a hennaed hand, only when a guest has been waiting: always in the same corner */
-#cue{position:fixed;z-index:39;border:0;padding:0;background:none;cursor:pointer;opacity:0;transition:opacity .35s}#cue.show{opacity:1;transition-duration:1.4s}
-:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-2.6)} /* the functions stand a little higher, clear of the hand */
-#cue svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#cue{height:max(90px,calc(var(--vh)*14.2));aspect-ratio:138/363;right:max(2px,calc(50% - min(74vw,var(--vh)*38)/2 - 12vw));bottom:calc(var(--vh)*3.2 + env(safe-area-inset-bottom))}@media(min-aspect-ratio:3/4){#cue{right:calc(50% - min(74vw,var(--vh)*38)/2 - var(--vh)*9)}}
-.finger{animation:beckon 3.6s cubic-bezier(.45,0,.2,1) infinite}.way{animation:rise 3.6s ease-in-out infinite}
-#cue:not(.show) *{animation-play-state:paused}
-@keyframes beckon{0%{transform:translateY(4%);opacity:0}16%{transform:translateY(4%);opacity:1}62%{transform:translateY(-4%);opacity:1}84%,100%{transform:translateY(-4.5%);opacity:0}}
-@keyframes rise{0%,14%{transform:translateY(5%);opacity:0}40%,64%{transform:none;opacity:1}86%,100%{transform:translateY(-2%);opacity:0}}
-@media(prefers-reduced-motion:reduce){.finger,.way{animation:none}}
-html:not(.js) #cue{display:none}
+:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-2.6)} /* the functions stand a little higher, clear of the two buttons */
+/* one button begins it all; then a pair of marigold studs, one in each lower corner: the song, and pause or play */
+#start{position:fixed;z-index:40;left:50%;bottom:calc(var(--vh)*6 + env(safe-area-inset-bottom));width:max(252px,min(66vw,calc(var(--vh)*40)));aspect-ratio:260/68;translate:-50% 0;border:0;padding:0;background:none;color:#5c0a1e;cursor:pointer;transition:opacity .6s,visibility 0s .6s,scale .25s}
+#start svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#start span{position:relative;font:400 max(24px,min(6.3vw,calc(var(--vh)*3.8)))/1 Elsie,Georgia,serif;white-space:nowrap}
+#start:active{scale:.97}.started #start{opacity:0;visibility:hidden;pointer-events:none}
+.stud{position:fixed;z-index:40;bottom:calc(var(--vh)*1.7 + env(safe-area-inset-bottom));width:max(50px,calc(var(--vh)*6.2));aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
+.started .stud{opacity:1;visibility:visible;transition:opacity 1.4s .9s,visibility 0s .9s}
+/* on a phone they stand just inside the feet of the arch, on a wide screen in its corners */
+.stud{--in:max(22px,50% - var(--vh)*21.1 + 6px)}@media(min-aspect-ratio:3/4){.stud{--in:max(24px,env(safe-area-inset-left),env(safe-area-inset-right))}}#music{left:var(--in)}#play{right:var(--in)}
+@media(max-height:620px) and (max-aspect-ratio:3/4){.stud{width:46px;bottom:calc(var(--vh)*.9 + env(safe-area-inset-bottom))}:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-3.6)}}
+.stud svg{display:block;width:100%;height:100%;overflow:visible}.rose{fill:#5f0d20;stroke:#f1c266;stroke-width:1.8;stroke-linejoin:round}.bead{fill:none;stroke:#f1c266;stroke-width:1.1;stroke-dasharray:.01 3.236;stroke-linecap:round;stroke-width:1.7}
+.stud:active .rose{fill:#8a1a33}:is(#start,.stud):focus-visible{outline:3px solid #fff0d2;outline-offset:3px;border-radius:14px}
+.mute{fill:none;stroke:#5f0d20;stroke-width:6.5;stroke-linecap:round;opacity:0;transition:opacity .25s}.mute.top{stroke:#ffdc93;stroke-width:2.6}.note{transition:opacity .25s}#music[aria-pressed=false] .mute{opacity:1}#music[aria-pressed=false] .note{opacity:.6}
+.bars,.tri{transition:opacity .25s}.tri,.paused .bars{opacity:0}.paused .tri{opacity:1}
+#veil{position:fixed;inset:0;height:100vh;height:100lvh;z-index:35;background:#5a0f1e;opacity:0;pointer-events:none;transition:opacity .8s}#veil.down{opacity:1}
+html:not(.js) :is(#start,.stud,#veil){display:none}
 /* set by the visible letters, not by the font's own boxes */
 #map .when{margin-top:calc(var(--u)*2.45)}#haldi h2{text-indent:.05em}#vivah h2{text-indent:.075em}
 /* the loader: a lotus opens as everything arrives, inside a string of marigolds that lights up around it */
@@ -253,6 +256,6 @@ html:not(.js) #cue{display:none}
 #loader .petals path:nth-child(-n+4){fill:#d9466f}#loader .petals path:last-child{fill:#ffb3bd}
 @keyframes hush{to{scale:1.05}}
 .ready #loader{opacity:0;pointer-events:none}.ready #loader svg{transform:scale(1.25)}
-.js:not(.ready) .board,.js:not(.ready) .board *{animation-play-state:paused!important}.js:not(.ready) #music{opacity:0}#music{transition:opacity .8s 1s}
+.js:not(.ready) .board,.js:not(.ready) .board *{animation-play-state:paused!important}.js:not(.ready) #start{opacity:0}
 html:not(.js) #loader{display:none}@media(prefers-reduced-motion:reduce){#loader .petals path{animation:none}}
 @media(min-aspect-ratio:3/4){#farewell{padding-top:calc(var(--vh)*4)}#farewell .name{font-size:calc(var(--u)*11)}#farewell .weds{font-size:calc(var(--u)*4.51)}#farewell .when{margin-top:calc(var(--u)*2.6)}.timer{margin-top:calc(var(--u)*3)}}
