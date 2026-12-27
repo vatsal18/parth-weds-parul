@@ -77,15 +77,21 @@ html:not(.js) #opening,html:not(.js) .chamber,html:not(.js) #heart,html:not(.js)
 .lamps img{position:absolute;top:calc(var(--vh)*-1);height:calc(var(--vh)*22);transform-origin:50% 0;animation:sway 4.6s ease-in-out infinite alternate}
 .lamps img:nth-child(1){left:15%}.lamps img:nth-child(2){right:15%;animation-delay:-2s}
 #letter{color:#5c0d1f}#letter .ground{background:linear-gradient(#fff4e2,#ffe6cc 60%,#fbd0b4)}
-#letter{--col:min(80vw,calc(var(--vh)*41))}#letter .inside{padding-top:calc(var(--vh)*20)}#letter .lead{font-size:calc(var(--u)*2.85)}
-/* the two who are speaking stand under their own words: they take the room the signature leaves, down to the music note, so they never meet the text */
-.us{position:relative;flex:1;min-height:0;width:100%;margin:calc(var(--vh)*1.6) 0 58px;pointer-events:none}.us-box{position:absolute;left:50%;bottom:0;height:min(100%,calc(var(--vh)*38));aspect-ratio:1024/950;translate:-50% 0}
-.rise{position:absolute;left:0;right:0;bottom:4%;aspect-ratio:1024/920;clip-path:inset(-3% -6% 0)}.duo{position:absolute;inset:0;transform-origin:50% 118%;animation:together 5.4s ease-in-out infinite alternate;translate:0 calc((1 - var(--c,1))*104%)}.duo>img{position:absolute;left:0;top:0;width:100%;height:100%}
+#letter{--col:min(80vw,calc(var(--vh)*41))}#letter .inside{padding:0 0 max(66px,calc(var(--vh)*9.6));justify-content:flex-end}
+/* the flower swing: hung from the arch, measured in screen heights so its ropes always reach the top */
+.swing{--k:calc(var(--vh)*.1185);position:absolute;left:50%;top:calc(var(--k)*30);width:calc(var(--k)*240);height:calc(var(--k)*560);margin-left:calc(var(--k)*-120);transform-origin:50% 4%;transform:rotate(var(--a,0deg));pointer-events:none}
+.sway{position:absolute;inset:0;transform-origin:50% 4%;animation:sway-swing 3.6s ease-in-out infinite alternate}.sway>img{position:absolute;left:0;width:100%;height:auto}.ropes{top:0}.ring{top:calc(var(--k)*288)}
+.seat{position:absolute;left:8.333%;top:calc(var(--k)*302);width:83.333%;aspect-ratio:1;border-radius:50%;overflow:hidden}
+.duo{position:absolute;left:6%;top:20.5%;width:88%;aspect-ratio:1100/988;transform-origin:50% 110%;animation:lag 3.6s ease-in-out .5s infinite alternate}.duo>img{position:absolute;left:0;top:0;width:100%;height:100%}
 .duo>.wink{opacity:0;animation:wink 4.9s linear 1.4s infinite}.duo>.his{left:17.578%;top:27.826%;width:23.828%;height:5.435%}.duo>.hers{left:58.594%;top:32.717%;width:24.414%;height:6.522%;animation-duration:6.3s}
-.bank{position:absolute;left:-8%;bottom:0;width:116%;height:auto;opacity:var(--b,1);translate:0 calc((1 - var(--b,1))*60%)}
-@keyframes together{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}@keyframes wink{0%,95.4%,99.4%,100%{opacity:0}96.4%,98.4%{opacity:1}}
-.letter{line-height:1.68;text-wrap:balance;margin-top:calc(var(--u)*2.2)}.letter.lead{font:400 calc(var(--u)*3.15)/1.38 Elsie,Georgia,serif;margin:0}
-.signed{font-size:calc(var(--u)*4.4);margin-top:calc(var(--u)*2.4)}#letter .letter:not(.lead){line-height:1.58;margin-top:calc(var(--u)*1.8)}
+.tas{position:absolute;left:50%;top:calc(var(--k)*518);width:calc(var(--k)*24);height:calc(var(--k)*32);margin-left:calc(var(--k)*-12);background:url(img/tassel.webp) 50% 0/contain no-repeat;transform-origin:50% 0;animation:trail 3.6s ease-in-out .35s infinite alternate}.tas:nth-of-type(2){margin-left:calc(var(--k)*-64);top:calc(var(--k)*506);animation-delay:.45s}.tas:nth-of-type(3){margin-left:calc(var(--k)*40);top:calc(var(--k)*506);animation-delay:.55s}
+@keyframes sway-swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes lag{from{transform:rotate(1.1deg)}to{transform:rotate(-1.1deg)}}@keyframes trail{from{transform:rotate(9deg)}to{transform:rotate(-9deg)}}@keyframes wink{0%,95.4%,99.4%,100%{opacity:0}96.4%,98.4%{opacity:1}}
+/* loose petals drift down either side of the words, never across them */
+.fall{position:absolute;inset:0;pointer-events:none}.fall i{position:absolute;left:-1%;top:62%;width:calc(var(--vh)*1.75);aspect-ratio:8/9;background:url(img/petal.webp) 50%/contain no-repeat;rotate:30deg;animation:drift 9s linear infinite}.fall i:nth-child(2n){left:96%;top:68%;rotate:-35deg;animation-duration:10.5s;animation-delay:-3s}.fall i:nth-child(3){left:0;top:91%;scale:.85;animation-delay:-4.5s}.fall i:nth-child(4){top:88%;scale:.8;animation-delay:-8s}.fall i:nth-child(n+5){top:78%;scale:.7;animation-duration:12s}.fall i:nth-child(6){top:59%;animation-delay:-6s}
+@keyframes drift{0%{opacity:0;transform:translate3d(0,var(--from,-6vh),0) rotate(0)}12%,82%{opacity:1}35%{transform:translate3d(.8vh,2vh,0) rotate(80deg)}68%{transform:translate3d(-.5vh,10vh,0) rotate(150deg)}100%{opacity:0;transform:translate3d(.4vh,18vh,0) rotate(230deg)}}
+.letter{line-height:1.5;margin:0;position:relative}.letter.lead{font:400 max(15px,calc(var(--u)*2.35))/1.5 Elsie,Georgia,serif}.letter.vow{font:400 max(20px,calc(var(--u)*3.2))/1.2 Elsie,Georgia,serif;color:#7d1230;white-space:nowrap;margin-top:calc(var(--vh)*2.6)}#letter .signed{font-size:max(15px,calc(var(--u)*2.3));margin-top:calc(var(--vh)*2.6);position:relative}
+/* short screens: the swing hangs higher and the words close up, so the tassels stay clear of them */
+@media(max-height:620px){.swing{top:calc(var(--k)*4)}#letter .inside{padding-bottom:58px}.letter.lead{line-height:1.38}.letter.vow{font-size:18.5px;margin-top:14px}#letter .signed{margin-top:13px}.fall{display:none}}
 #letter .art:not(.beside){display:none}#letter .art{height:calc(var(--vh)*17);bottom:calc(var(--vh)*7)}
 #map .ground{background:linear-gradient(#114f50,#0d3f42 60%,#092f33)}
 #map .inside{padding-top:calc(var(--vh)*21)}
