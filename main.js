@@ -1,4 +1,4 @@
-import { engine, quad, grid, lathe, disc, place } from './engine.js';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -300,7 +300,7 @@ const memo = new WeakMap(), css = (n, k, v) => { let m = memo.get(n); if (!m) me
 document.querySelectorAll('.board .name,.chamber h2,.day b,.signed,#heart .name,#farewell .name,#farewell .when').forEach(n => { n.classList.add('foil'); n.dataset.t = n.innerHTML.replace(/<br\s*\/?>/g, '\n').replace(/&amp;/g, '&').trim(); });
 const intro = $('#opening'), heart = [...$('#heart').children], bye = [...$('#farewell').children], drape = $('#drape'); document.querySelectorAll('#heart .name,.chamber h2,#farewell .couple').forEach(n => n.classList.add('ink'));
 const rise = (n, a, d = 3) => { css(n, 'opacity', fx(a)); css(n, 'transform', `translate3d(0,${fx((1 - a) * d)}vh,0)`); };
-let liveMap; const words = []; document.querySelectorAll('.letter').forEach(n => { n.setAttribute('aria-label', n.textContent); n.innerHTML = n.innerHTML.trim().split(/<br\s*\/?>/).map(l => l.trim().split(/\s+/).map(w => `<span aria-hidden="true">${w}</span>`).join(' ')).join('<br>'); words.push(...n.querySelectorAll('span')); });
+const words = []; document.querySelectorAll('.letter').forEach(n => { n.setAttribute('aria-label', n.textContent); n.innerHTML = n.innerHTML.trim().split(/<br\s*\/?>/).map(l => l.trim().split(/\s+/).map(w => `<span aria-hidden="true">${w}</span>`).join(' ')).join('<br>'); words.push(...n.querySelectorAll('span')); });
 const parts = rooms.map((n, i) => { css(n, 'zIndex', 20 - i); return { n, ground: n.querySelector('.ground'), frame: n.querySelector('.frame'), arch: n.querySelector('.frame').appendChild(document.createElement('canvas')), inside: n.querySelector('.inside'), h: n.querySelector('h2'), lines: [...n.querySelectorAll('.inside>p')], art: n.querySelector('.art'), rail: n.querySelector('.rail'), lamps: n.querySelector('.lamps'), map: n.querySelector('.map'), pin: n.querySelector('.pin') }; });
 // wide screens see the neighbouring arches too, so each gets its own painting
 const widen = () => { rooms.forEach((r, i) => { parts[i].arts = null; const a = r.querySelector('.art'); if (a) for (const k of [-2, -1, 1, 2]) { const c = a.cloneNode(true); c.className = 'art beside'; c.style.setProperty('--k', k); fresh(c, parts[i]); a.parentNode.append(c); } });
@@ -327,7 +327,7 @@ function score(S, walk = 0) {
     if (r.rail) { const w = clamp(walk / WALK) * (LOOKS - 1), k = Math.min(LOOKS - 2, w | 0); css(r.rail, '--at', fx(k + step(.24, .76, w - k))); }
     if (r.n.id === 'letter') words.forEach((w, j) => { const a = step(-.55 + j * .007, -.35 + j * .007, q); css(w, 'opacity', fx(.12 + .88 * a)); });
     if (r.pin) { const a = clamp((q + .4) / .35), y = 1 - (1 - a) ** 3; css(r.pin, 'transform', `translate3d(0,${fx((y - 1) * 26)}vh,0)`); css(r.pin, 'opacity', fx(step(0, .3, a))); }
-    if (r.map) { if (liveMap && q > -.7) { liveMap(); liveMap = null; } const a = step(-.72, -.25, q); css(r.map, 'transform', `translate3d(0,${fx((1 - a) * 8)}vh,0)`); css(r.map.querySelector('img'), 'transform', `scale(${fx(1.25 - .25 * a)})`); }
+    if (r.map) { const a = step(-.72, -.25, q); css(r.map, 'transform', `translate3d(0,${fx((1 - a) * 8)}vh,0)`); css(r.map.querySelector('img'), 'transform', `scale(${fx(1.25 - .25 * a)})`); }
     if (r.n.id === 'mehendi') hands.forEach((h, j) => css(h, '--d', fx(step(-.62 + j * .02, -.3 + j * .025, q))));
   });
   // the curtain of the opening is drawn over the wardrobe, and parts again on the lake at night
@@ -346,9 +346,8 @@ function score(S, walk = 0) {
 { const wide = matchMedia('(min-aspect-ratio:3/4)'), go = () => { if (wide.matches) { wide.removeEventListener('change', go); widen(); tick = 0; } }; wide.addEventListener('change', go); queueMicrotask(go); }
 const hands = [...document.querySelectorAll('.art:not(.beside) .hands .h')], half = hands.length / 2; hands.splice(0, hands.length, ...hands.map((h, i) => [i % half, h]).sort((a, b) => a[0] - b[0]).map(a => a[1]).reduce((o, h, i) => { i % 2 ? o[o.length - 1].push(h) : o.push([h]); return o; }, []).map(pair => ({ pair, style: { setProperty: (k, v) => pair.forEach(h => h.style.setProperty(k, v)) } })));
 
-/* the painted map opens Google Maps; on the couple's own domain the live Google map sits in its place */
+/* the painted map opens Google Maps */
 const mapBox = $('.map'), spot = encodeURIComponent(mapBox.dataset.place); $('.go').href = mapBox.href = `https://www.google.com/maps/search/?api=1&query=${spot}`;
-liveMap = () => { if (self !== top || !/^https?:$/.test(location.protocol)) return; const f = document.createElement('iframe'); f.title = 'Google Maps'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade'; f.src = `https://www.google.com/maps?q=${spot}&z=15&output=embed`; f.onload = () => mapBox.classList.add('live'); mapBox.append(f); };
 
 /* the timer runs to the first moment of the wedding, and bows out once it has begun */
 { const box = $('.timer'), until = Date.parse(box.dataset.until), names = [['day', 86400, 1e6], ['hour', 3600, 24], ['min', 60, 60], ['sec', 1, 60]], left = () => Math.floor((until - Date.now()) / 1000);
@@ -374,8 +373,8 @@ document.querySelectorAll('.shower').forEach(n => { const c = n.dataset.c.split(
    every start, stop, repeat and change of tab is a slow swell, never a cut. over the last scene each firework is heard, softly, from its own side of the sky */
 let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
 { const btn = $('#music'), Ctx = window.AudioContext || window.webkitAudioContext, FULL = .28, SKY = .42, LEAD = 1.1; let ctx, gain, sky, shots, clip, whole, begun = false, wanted = true, asked = false, off = 0, last = 0; btn.hidden = !Ctx; // LEAD: the recording is silent until here
-  const sound = u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)));
-  readyMusic = () => { if (Ctx) { wake(); clip ||= sound(btn.dataset.opening).catch(e => { clip = null; throw e; }); clip.then(() => { if (!begun && !asked && ctx.state === 'running') { quiet(); play(2.4, 1); } }, () => { }); } }; fetchSong = () => { if (Ctx) { wake(); whole ||= sound(btn.dataset.song).catch(e => { whole = null; throw e; }); whole.catch(() => { }); } return whole; };
+  const sound = (u, k = 0) => fetch(u).catch(e => { if (k > 2) throw e; return new Promise(r => setTimeout(r, 1200)).then(() => fetch(u)); }).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)));
+  readyMusic = () => { if (Ctx) { wake(); clip ||= sound(btn.dataset.opening).catch(e => { clip = null; throw e; }); clip.then(() => { if (!begun && !asked && ctx.state === 'running') { quiet(); play(2.4, 1); } }, () => { }); } return clip; }; fetchSong = () => { if (Ctx) { wake(); whole ||= sound(btn.dataset.song).catch(e => { whole = null; throw e; }); whole.catch(() => { }); } return whole; };
   const fade = (v, secs, soft = 1.6) => { const t = ctx.currentTime, a = gain.gain.value, up = v > a, c = new Float32Array(129); // slow at both ends, and gentlest near silence, where the ear is keenest
     for (let i = 0; i < 129; i++) { const x = (up ? i : 128 - i) / 128; c[i] = Math.min(a, v) + Math.abs(v - a) * (x * x * (3 - 2 * x)) ** soft; } gain.gain.cancelScheduledValues(t); gain.gain.setValueCurveAtTime(c, t + .01, secs); };
   const report = k => { // one distant firework: a soft thud, its roll across the water, then falling crackle
@@ -390,7 +389,7 @@ let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
     const src = ctx.createBufferSource(), env = ctx.createGain(), end = at + buf.duration - from; src.buffer = buf; src.connect(env).connect(gain); env.gain.setValueAtTime(0, at); env.gain.linearRampToValueAtTime(1, at + rise); env.gain.setValueAtTime(1, end - fall); env.gain.setTargetAtTime(0, end - fall, fall / 5); src.start(at, from); return { src, env, end }; };
   const round = (buf, from, at, rise) => { voice(buf, from, at, rise, 9).src.onended = () => round(buf, LEAD, ctx.currentTime + .9, 4); };
   const begin = async () => { const a = await clip, t0 = ctx.currentTime + .03, one = voice(a, LEAD, t0, .05, 3); begun = true; shots = [0, 1, 2, 3].map(report);
-    const all = await (fetchSong() || Promise.reject()).catch(() => new Promise(r => setTimeout(r, 4000)).then(fetchSong)), at = ctx.currentTime + .1, from = at - t0 + LEAD;
+    await arrived; const all = await (fetchSong() || Promise.reject()).catch(() => new Promise(r => setTimeout(r, 4000)).then(fetchSong)), at = ctx.currentTime + .1, from = at - t0 + LEAD;
     if (from < a.duration - 3.2) { round(all, from, at, .04); one.env.gain.cancelScheduledValues(at); one.env.gain.setValueAtTime(1, at); one.env.gain.linearRampToValueAtTime(0, at + .04); one.src.stop(at + .1); } else round(all, a.duration - 3, Math.max(at, one.end - 1), 3); };
   const show = v => { wanted = v; btn.setAttribute('aria-pressed', v); };
   const play = async (secs = 4, soft) => { show(true); clearTimeout(off); ctx.resume(); try { readyMusic(); await clip; if (!wanted) return; if (!begun) begin().catch(() => { }); sky.gain.setTargetAtTime(SKY, ctx.currentTime, .6); fade(FULL, secs, soft); } catch { show(false); } };
@@ -400,17 +399,18 @@ let burst = () => { }, readyMusic = () => { }, fetchSong = () => { };
   const first = e => { if (btn.contains(e.target) || navigator.userActivation && !navigator.userActivation.hasBeenActive) return; quiet(); wake(); play(2.4, 1); }, taps = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], quiet = () => taps.forEach(n => removeEventListener(n, first, true)); if (Ctx) taps.forEach(n => addEventListener(n, first, true));
   document.addEventListener('visibilitychange', () => { if (begun && wanted) document.hidden ? hush(1.5) : play(4); }); }
 
-/* ---------- everything in step ----------
-   a scene is one piece: its arch, its painting and its lettering are all decoded before the scroll may open it.
-   until then the scene before it simply stays; a stalled download is let through after a few seconds. */
-const later = (p, ms) => Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, ms))]), walls = new Map(), picture = u => { const i = new Image(); i.src = u; walls.set(u, i); return i.decode(); };
-const type = Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))); let world = !paint, open = 0;
-if (paint) later(paint.world, 9000).then(() => { world = true; });
-const furnish = r => { r.begun = true; const frame = `img/frame-${r.n.id}.webp`, set = [...r.n.querySelectorAll('[data-src]')], need = new Set([frame, ...set.map(n => n.dataset.src)]); if (r.rail) need.add('img/buttis.webp'); if (r.n.id === 'venue') need.add('img/palace.webp');
-  return Promise.all([type, ...[...need].map(picture)].map(p => p.catch(() => { }))).then(() => { r.wall = walls.get(frame); r.frame.dataset.on = 1; tick = 0; r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; }); return Promise.all(set.map(n => { n.src = n.dataset.src; n.removeAttribute('data-src'); return n.decode().catch(() => { }); })); }); };
-(async () => { if (paint) await later(paint.loaded, 6000); readyMusic(); // the opening first, then the rooms in the order they are met, two at a time
-  const done = []; for (let i = 0; i < parts.length; i++) { const i_ = i; done[i] = later(furnish(parts[i]), 9000).then(() => { parts[i_].ready = true; while (parts[open] && parts[open].ready) open++; }); if (i) await done[i - 1]; } await Promise.all(done); fetchSong(); })(); // the song comes last, so it never holds back a picture
-const gate = () => !world ? .1 : open < parts.length ? FIRST + open * STAY - .8 + (open > DRESS ? WALK : 0) : END + WALK;
+/* ---------- everything first ----------
+   nothing moves until everything is here: every painting, both typefaces, the 3D lake and the start of the song.
+   a lotus opens inside a ring of marigolds as they arrive, and only then is the curtain shown */
+const later = (p, ms) => Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, ms))]); let ready = false, arrive; const arrived = new Promise(r => { arrive = r; }); // the whole song is long, so it never competes with a picture
+const ART = 'bay0 bay1 bay2 buttis curtain dhol diya feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel urli'.split(' ').map(n => `img/${n}.webp`);
+const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).catch(() => null); r.frame.dataset.on = 1;
+  r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; });
+  await Promise.all([...r.n.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } })); };
+{ const seed = $('#loader'), jobs = [...ART.map(u => [picture(u), 1]), [Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))), 1], [later(readyMusic() || Promise.resolve(), 25000), 5], [paint ? later(paint.world, 45000) : Promise.resolve(), 4], ...parts.map(r => [furnish(r), .5])];
+  let got = 0, seen = 0, then = performance.now(); const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
+  const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = got / all; then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 4, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));
+    if (seen < .9999) return requestAnimationFrame(grow); setTimeout(() => { ready = true; tick = 0; arrive(); fetchSong(); document.documentElement.classList.add('ready'); setTimeout(() => seed.remove(), 1600); }, 450); }; requestAnimationFrame(grow); }
 
 /* ---------- one loop ---------- */
 const rail = $('.rail'); let at = null, swing = 0, S = null, t0 = 0, clock = 0, wind = 0, idle = 0, on = false, slow = 0, n = 0, tick = 0;
@@ -419,7 +419,7 @@ const rail = $('.rail'); let at = null, swing = 0, S = null, t0 = 0, clock = 0, 
 const stops = [8.1, ...rooms.slice(0, DRESS).map((_, i) => FIRST + i * STAY + .35), ...Array.from({ length: LOOKS }, (_, k) => LAST + k * WALK / (LOOKS - 1)), ...rooms.slice(DRESS + 1).map((_, i) => LAST + (i + 1) * STAY + WALK + .35), CALM + WALK, END + WALK], SLOW = 5.8;
 let aim = -1, pace = 0, rested = 0; // aim: the stop being walked to; -1 is the welcome
 const goal = () => aim < 0 ? 0 : stops[aim], settled = () => rested > (aim === 0 ? .9 : aim === stops.length - 2 ? 1.2 : .5);
-const step1 = d => { const to = clamp(aim + 1 + d, 0, stops.length) - 1; if (to === aim || at === null || !settled()) return; aim = to; rested = 0; pace *= .25; };
+const step1 = d => { const to = clamp(aim + 1 + d, 0, stops.length) - 1; if (to === aim || !ready || at === null || !settled()) return; aim = to; rested = 0; pace *= .25; };
 { let id = null, x0 = 0, y0 = 0, used = false, touches = new Set();
   addEventListener('pointerdown', e => { if (e.button) return; touches.add(e.pointerId); if (touches.size > 1) { used = true; return; } id = e.pointerId; x0 = e.clientX; y0 = e.clientY; used = false; });
   addEventListener('pointermove', e => { if (e.pointerId !== id || used) return; const dx = x0 - e.clientX, dy = y0 - e.clientY, far = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (far > 16 || far < -32) { used = true; step1(Math.sign(far)); } }); // back asks for a little more, so an unsteady tap never goes back
@@ -439,10 +439,10 @@ const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * 
   css(board, 'transform', `perspective(900px) rotate(${lean.toFixed(3)}deg) rotateY(${turn_.toFixed(2)}deg)`); for (const d of drops) { d.v += ((-lean * 1.5 - d.a) * d.k - d.v * 1.5) * dt - leanV * .5 * dt * 8; d.a = clamp(d.a + d.v * dt, -26, 26); css(d.n, 'transform', `rotate(${d.a.toFixed(2)}deg)`); } };
 function frame(t) {
   requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
-  const g = Math.min(goal(), gate()); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
+  const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
   pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .08 && left < 6 ? .78 : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
   // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
-  rested = Math.abs(goal() - at) < .04 && (on || !paint) ? rested + dt : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
+  rested = Math.abs(goal() - at) < .04 && ready ? rested + dt : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
   const most = still ? 99 : pace * dt;
   at += clamp((g - at) * (still ? 1 : 1 - Math.exp(-dt * 5)), -most, most); if (Math.abs(g - at) < .0004) at = g;
   const was = S, walk = clamp((at - LAST) / WALK) * WALK; S = at - walk; wind += (clamp((at - old) / dt * .8, -1.6, 1.6) - wind) * (1 - Math.exp(-dt * 3));

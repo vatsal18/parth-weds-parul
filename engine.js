@@ -1,3 +1,9 @@
+// every picture is asked for once and shared. a lost or stalled download is tried again, so nothing is ever shown half there
+const shelf = new Map(), pause = ms => new Promise(r => setTimeout(r, ms));
+const line = []; let busy = 0; // eight at a time: on a weak signal, a few that finish beat forty that all time out
+const turn = () => new Promise(go => { line.push(go); next(); }), next = () => { while (busy < 8 && line.length) { busy++; line.shift()(); } };
+const ask = async (src, k) => { await turn(); try { return await new Promise((ok, no) => { const im = new Image(), t = setTimeout(() => { im.src = ''; no(); }, 15000 * (k + 1)); im.src = src; im.decode().then(() => { clearTimeout(t); ok(im); }, () => { clearTimeout(t); no(); }); }); } finally { busy--; next(); } };
+export const picture = src => { if (!shelf.has(src)) shelf.set(src, (async () => { for (let k = 0; ; k++) try { return await ask(src, k); } catch { if (k === 6) throw new Error(src); await pause(Math.min(6000, 400 * 2 ** k)); } })()); return shelf.get(src); };
 // A tiny WebGL2 layer (about 5 KB) used in place of a 3D library.
 export function engine(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }); if (!gl) return null;
@@ -24,7 +30,7 @@ export function engine(canvas) {
   }
   function texture(src, repeat, ok) {
     const t = { id: gl.createTexture(), done: false }; gl.bindTexture(gl.TEXTURE_2D, t.id); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    const im = new Image(); im.src = src; t.wait = im.decode().then(() => { gl.bindTexture(gl.TEXTURE_2D, t.id); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+    t.wait = picture(src).then(im => { gl.bindTexture(gl.TEXTURE_2D, t.id); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); t.done = true; }); return t;
   }
   function target() { const t = { id: gl.createTexture(), fb: gl.createFramebuffer(), rb: gl.createRenderbuffer(), done: true }; t.size = (w, h) => { t.w = w; t.h = h; gl.bindTexture(gl.TEXTURE_2D, t.id); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
