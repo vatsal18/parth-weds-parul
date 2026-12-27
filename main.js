@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=13';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=14';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -325,7 +325,7 @@ function score(S, walk = 0) {
     if (r.h) css(r.h, '--w', fx(step(-.64, -.3, q))); r.lines.forEach((n, j) => rise(n, step(-.62 + j * .03, -.36 + j * .03, q))); if (r.art) r.arts.forEach(n => rise(n, step(-.72, -.32, q), 6)); if (r.lamps) css(r.lamps, 'transform', `translate3d(0,${fx((1 - step(-.74, -.25, q)) * -34)}vh,0)`);
     r.arts.forEach(n => css(n, '--o', fx(step(-.55, .15, q))));
     if (r.rail) { const w = clamp(walk / WALK) * (LOOKS - 1), k = Math.min(LOOKS - 2, w | 0); css(r.rail, '--at', fx(k + step(.24, .76, w - k))); }
-    if (r.n.id === 'letter') words.forEach((w, j) => { const a = step(-.55 + j * .007, -.35 + j * .007, q); css(w, 'opacity', fx(.12 + .88 * a)); }); if (r.n.id === 'letter') { const c = step(-.62, .34, q); css(jhoola, '--a', fx(13 * (1 - c) * Math.cos(c * 6.5)) + 'deg'); } // it comes in high from one side and settles
+    if (r.n.id === 'letter') words.forEach((w, j) => { const a = step(-.55 + j * .007, -.35 + j * .007, q); css(w, 'opacity', fx(.12 + .88 * a)); }); if (r.n.id === 'letter') { const c = step(-.62, .34, q); css(jhoola, '--a', fx(3.4 * (1 - c) * Math.cos(c * 5)) + 'deg'); } // it is already hanging there, and comes to rest
     if (r.pin) { const a = clamp((q + .4) / .35), y = 1 - (1 - a) ** 3; css(r.pin, 'transform', `translate3d(0,${fx((y - 1) * 26)}vh,0)`); css(r.pin, 'opacity', fx(step(0, .3, a))); }
     if (r.map) { const a = step(-.72, -.25, q); css(r.map, 'transform', `translate3d(0,${fx((1 - a) * 8)}vh,0)`); css(r.map.querySelector('img'), 'transform', `scale(${fx(1.25 - .25 * a)})`); }
     if (r.n.id === 'mehendi') hands.forEach((h, j) => css(h, '--d', fx(step(-.62 + j * .02, -.3 + j * .025, q))));
@@ -407,7 +407,7 @@ let rustle = () => { };
    nothing moves until everything is here: every painting, both typefaces, the 3D lake and the start of the song.
    a lotus opens inside a ring of marigolds as they arrive, and only then is the curtain shown */
 const later = (p, ms) => Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, ms))]); let ready = false, arrive; const arrived = new Promise(r => { arrive = r; }); // the whole song is long, so it never competes with a picture
-const ART = 'bay0 bay1 bay2 buttis couple couple-her-lids couple-his-lids curtain dhol diya feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody petal screen skyline stick strand swing-back swing-front tassel urli'.split(' ').map(n => `img/${n}.webp`);
+const ART = 'bay0 bay1 bay2 buta buttis couple couple-her-lids couple-his-lids curtain dhol diya drop-emerald drop-ruby feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel throne-back throne-front urli'.split(' ').map(n => `img/${n}.webp`);
 const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).catch(() => null); r.frame.dataset.on = 1;
   r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; });
   await Promise.all([...r.n.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } })); };
