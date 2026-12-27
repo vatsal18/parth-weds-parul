@@ -417,9 +417,9 @@ const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).
 const rail = $('.rail'); let at = null, swing = 0, S = null, t0 = 0, clock = 0, wind = 0, idle = 0, on = false, slow = 0, n = 0, tick = 0;
 /* one gesture, one scene. any swipe, short or long, or a tap, moves exactly one stop, and the scene then plays by itself.
    nothing depends on how far a finger travels, and whatever is touched while a scene is moving changes nothing */
-const stops = [8.1, ...rooms.slice(0, DRESS).map((_, i) => FIRST + i * STAY + .35), ...Array.from({ length: LOOKS }, (_, k) => LAST + k * WALK / (LOOKS - 1)), ...rooms.slice(DRESS + 1).map((_, i) => LAST + (i + 1) * STAY + WALK + .35), CALM + WALK, END + WALK], SLOW = 5.8;
+const stops = [8.1, ...rooms.slice(0, DRESS).map((_, i) => FIRST + i * STAY + .35), ...Array.from({ length: LOOKS }, (_, k) => LAST + k * WALK / (LOOKS - 1)), ...rooms.slice(DRESS + 1).map((_, i) => LAST + (i + 1) * STAY + WALK + .35), END + WALK], SLOW = 5.8;
 let aim = -1, pace = 0, rested = 0; // aim: the stop being walked to; -1 is the welcome
-const goal = () => aim < 0 ? 0 : stops[aim], settled = () => rested > (aim === 0 ? .9 : aim === stops.length - 2 ? 1.2 : .5);
+const goal = () => aim < 0 ? 0 : stops[aim], settled = () => rested > (aim === 0 ? .9 : .5);
 const step1 = d => { const to = clamp(aim + 1 + d, 0, stops.length) - 1; if (to === aim || !ready || at === null || !settled()) return; aim = to; rested = 0; pace *= .25; };
 { let id = null, x0 = 0, y0 = 0, used = false, touches = new Set();
   addEventListener('pointerdown', e => { if (e.button) return; touches.add(e.pointerId); if (touches.size > 1) { used = true; return; } id = e.pointerId; x0 = e.clientX; y0 = e.clientY; used = false; });
@@ -441,7 +441,7 @@ const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * 
 function frame(t) {
   requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
   const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
-  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .08 && left < 6 ? .78 : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
+  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .42 : .8) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
   // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
   rested = Math.abs(goal() - at) < .04 && ready ? rested + dt : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
   const most = still ? 99 : pace * dt;
