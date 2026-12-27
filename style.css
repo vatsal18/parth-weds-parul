@@ -81,6 +81,16 @@ html:not(.js) #opening,html:not(.js) .chamber,html:not(.js) #heart,html:not(.js)
 .letter{line-height:1.68;text-wrap:balance;margin-top:calc(var(--u)*2.2)}.letter.lead{font:400 calc(var(--u)*3.15)/1.38 Elsie,Georgia,serif;margin:0}
 .signed{font-size:calc(var(--u)*4.4);margin-top:calc(var(--u)*3.2)}
 #letter .art{height:calc(var(--vh)*17);bottom:calc(var(--vh)*7)}
+/* the couple rise from behind the lotuses, sway as one and blink in their own time */
+#couple .ground{background:linear-gradient(#4aa394,#2b8279 55%,#1b615d)}
+#couple .art{left:50%;right:auto;width:calc(var(--vh)*48);margin-left:calc(var(--vh)*-24);height:calc(var(--vh)*62);bottom:calc(var(--vh)*7)}
+#couple .strand{position:absolute;top:calc(var(--vh)*-19);height:calc(var(--vh)*31);transform-origin:50% 0;animation:swing 3.9s ease-in-out infinite alternate}#couple .strand:nth-child(1){left:15%}#couple .strand:nth-child(2){right:15%;animation-delay:-3s}
+#couple .beside{margin-left:calc(var(--k)*50vh - var(--vh)*24);margin-right:0}.beside .rise{display:none}
+.duo-box{width:100%;max-width:none;aspect-ratio:1024/960}
+.rise{position:absolute;left:0;right:0;bottom:6%;aspect-ratio:1024/920;clip-path:inset(-12% -4% 0)}.duo{position:absolute;inset:0;transform-origin:50% 118%;animation:lean 5.4s ease-in-out infinite alternate;translate:0 calc((1 - var(--o,1))*12%)}.duo>img{position:absolute;left:0;top:0;width:100%;height:100%}
+.duo>.wink{opacity:0;animation:wink 4.9s linear 1.4s infinite}.duo>.his{left:17.578%;top:27.826%;width:23.828%;height:5.435%}.duo>.hers{left:58.594%;top:32.717%;width:24.414%;height:6.522%;animation-duration:6.3s}
+.box>.bank{left:-9%;top:auto;bottom:0;width:118%;height:auto}
+@keyframes lean{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}@keyframes wink{0%,95.4%,99.4%,100%{opacity:0}96.4%,98.4%{opacity:1}}
 #map .ground{background:linear-gradient(#114f50,#0d3f42 60%,#092f33)}
 #map .inside{padding-top:calc(var(--vh)*21)}
 #map .when{margin-top:calc(var(--u)*1.4)}
