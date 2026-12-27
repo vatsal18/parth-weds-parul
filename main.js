@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=6';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=7';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -321,7 +321,7 @@ function score(S, walk = 0) {
     const e = step(-.8, 0, q), l = last_ ? 0 : clamp((q - HOLD) / (STAY - HOLD));
     if (!i) css(r.n, 'clipPath', e < 1 ? `circle(${fx(clamp((q + .75) / .7) ** 2.2 * 75)}% at 50% 50%)` : 'none');
     css(r.frame, 'transformOrigin', l > 0 || !i ? '50% 58%' : '50% 100%'); css(r.frame, 'transform', `scale(${fx(l > 0 ? 1 + (big - 1) * l ** 2.3 : i ? .94 + .06 * step(-.8, -.35, q) : 1.3 - .3 * e)})`);
-    css(r.ground, 'opacity', fx(1 - step(.04, .4, l))); css(r.inside, 'opacity', fx(1 - step(0, .22, l))); css(r.inside, 'transform', `scale(${fx(1 + Math.min(l, .24) * .5)})`);
+    css(r.ground, 'opacity', fx(1 - (i ? step(.04, .4, l) : step(0, .8, l)))); css(r.inside, 'opacity', fx(1 - step(0, .22, l))); css(r.inside, 'transform', `scale(${fx(1 + Math.min(l, .24) * .5)})`);
     if (r.h) css(r.h, '--w', fx(step(-.64, -.3, q))); r.lines.forEach((n, j) => rise(n, step(-.62 + j * .03, -.36 + j * .03, q))); if (r.art) r.arts.forEach(n => rise(n, step(-.72, -.32, q), 6)); if (r.lamps) css(r.lamps, 'transform', `translate3d(0,${fx((1 - step(-.74, -.25, q)) * -34)}vh,0)`);
     r.arts.forEach(n => css(n, '--o', fx(step(-.55, .15, q))));
     if (r.rail) { const w = clamp(walk / WALK) * (LOOKS - 1), k = Math.min(LOOKS - 2, w | 0); css(r.rail, '--at', fx(k + step(.24, .76, w - k))); }
@@ -441,7 +441,7 @@ const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * 
 function frame(t) {
   requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
   const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
-  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
+  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at > FIRST + .36 && at < FIRST + STAY + .3 ? (at < FIRST + .85 ? 1.5 : .85) : at >= FIRST + STAY + .3 && at < FIRST + 2 * STAY + .3 ? 1.45 : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
   // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
   rested = Math.abs(goal() - at) < .04 && ready ? rested + dt : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 2 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_); if (cue.dataset.at !== String(aim < 0) && !show_ ) cue.dataset.at = String(aim < 0);
   const most = still ? 99 : pace * dt;
