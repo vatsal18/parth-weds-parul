@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=19';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=20';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -311,6 +311,9 @@ const fresh = (c, room) => { c.querySelectorAll('.h').forEach(h => h.removeAttri
 const hangArch = (r, near) => { const c = r.arch, h = canvas.clientHeight, w = innerWidth * 1.72; if (!near || !r.wall) { if (c.width) c.width = c.height = 0; return; }
   const H = Math.min(1520, Math.round(h * Math.min(devicePixelRatio || 1, 2))), W = Math.round(H * w / h); if (c.width === W && c.height === H) return; c.width = W; c.height = H;
   const g = c.getContext('2d'), t = H * r.wall.naturalWidth / r.wall.naturalHeight; for (let x = W / 2 - t / 2 - Math.ceil((W / 2 - t / 2) / t) * t; x < W; x += t) g.drawImage(r.wall, x, 0, t + .5, H); };
+// when a room comes to rest a light runs once along the gold of its arch, from one foot over the crown to the other. a single light serves every room
+const gilt = document.createElement('div'); gilt.className = 'gilt'; gilt.innerHTML = '<img alt="">'; let lit = null;
+const gild = (r, rest) => { if (still) return; if (!rest) gilt.classList.add('off'); if (rest && r !== lit) { lit = r; if (!r) return; if (!gilt.firstChild.src) gilt.firstChild.src = 'img/light.webp'; gilt.classList.remove('on', 'off'); r.frame.append(gilt); void gilt.offsetWidth; gilt.classList.add('on'); } };
 const ends = () => { const h = canvas.clientHeight || innerHeight; return Math.max(2.6, innerWidth / (h * .5 * .84) * 1.35); };
 function score(S, walk = 0) {
   const o = step(.04, .62, S); css(intro, 'visibility', o > .999 ? 'hidden' : 'visible'); css(intro, 'transform', `scale(${fx(1 - o * .5)})`); css(intro, 'opacity', fx(1 - step(.45, 1, o))); // the board is drawn up to its knot as the curtain opens
@@ -420,7 +423,7 @@ let rustle = () => { };
    nothing moves until everything is here: every painting, both typefaces, the 3D lake and the start of the song.
    a lotus opens inside a ring of marigolds as they arrive, and only then is the curtain shown */
 const later = (p, ms) => Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, ms))]); let ready = false, arrive; const arrived = new Promise(r => { arrive = r; }); // the whole song is long, so it never competes with a picture
-const ART = 'bay0 bay1 bay2 buta buttis couple couple-her-lids couple-his-lids curtain dhol diya drop-emerald drop-ruby feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel throne-back throne-front urli'.split(' ').map(n => `img/${n}.webp`);
+const ART = 'bay0 bay1 bay2 buta buttis couple couple-her-lids couple-his-lids curtain dhol diya drop-emerald drop-ruby feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk gilt kalash lantern leaf light look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel throne-back throne-front urli'.split(' ').map(n => `img/${n}.webp`);
 const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).catch(() => null); r.frame.dataset.on = 1;
   r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; });
   await Promise.all([...r.n.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } })); };
@@ -463,7 +466,7 @@ const swingBoard = dt => { const air = Math.sin(clock * .83) * Math.sin(clock * 
   leanV += (-lean * 4.2 - leanV * .42 + air) * dt + push * .16; lean = clamp(lean + leanV * dt, -9, 9); turnV += (-turn_ * 2.6 - turnV * .5 + Math.sin(clock * .57 + 2) * 26) * dt + push * .5; turn_ = clamp(turn_ + turnV * dt, -24, 24);
   css(board, 'transform', `perspective(900px) rotate(${lean.toFixed(3)}deg) rotateY(${turn_.toFixed(2)}deg)`); for (const d of drops) { d.v += ((-lean * 1.5 - d.a) * d.k - d.v * 1.5) * dt - leanV * .5 * dt * 8; d.a = clamp(d.a + d.v * dt, -26, 26); css(d.n, 'transform', `rotate(${d.a.toFixed(2)}deg)`); } };
 // each gleam over the gold lettering is one short crossing, then a true rest
-addEventListener('animationend', e => { if (!/^ray2?$/.test(e.animationName)) return; const c = e.target.classList; c.add('again'); c.toggle('odd', e.animationName === 'ray'); });
+addEventListener('animationend', e => { if (e.animationName === 'circlet') gilt.classList.remove('on'); if (!/^ray2?$/.test(e.animationName)) return; const c = e.target.classList; c.add('again'); c.toggle('odd', e.animationName === 'ray'); });
 // a room that has come to rest needs looking at only a few times a second; a touch wakes it at once
 let nap = 0; const wakeUp = () => { if (nap) { clearTimeout(nap); nap = 0; requestAnimationFrame(frame); } };
 function frame(t) {
@@ -477,6 +480,7 @@ function frame(t) {
   at += clamp((g - at) * (still ? 1 : 1 - Math.exp(-dt * 5)), -most, most); if (Math.abs(g - at) < .0004) at = g;
   const was = S, walk = clamp((at - LAST) / WALK) * WALK; S = at - walk; wind += (clamp((at - old) / dt * .8, -1.6, 1.6) - wind) * (1 - Math.exp(-dt * 3));
   if (at !== old && ready && !still) { const L = LAKE + WALK, past = v => old < v && at >= v, before = v => old > v && at <= v; if (past(.1) || before(1) || past(L + .16) || past(L + 1.26) || before(L + 2.1) || before(L + .92)) rustle(at < 2 ? 1.7 : 1.3); } // the silk is heard whenever a curtain is drawn
+  gild(ready && S > FIRST && S < LAKE + HOLD ? parts[Math.floor((S - FIRST) / STAY)] : null, at === g);
   if (at !== old || !tick) score(S, walk); tick++; idle = at === old ? idle + 1 : 0;
   if (S < .62 && !still) swingBoard(dt);
   if (S >= LAST - 1 && S < LAST + STAY && rail) { swing += (wind * 2.6 - swing) * (1 - Math.exp(-dt * 6)); css(rail, '--lean', still ? '0' : swing.toFixed(2)); } // the clothes trail behind the rail
