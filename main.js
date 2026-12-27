@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=18';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=19';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -301,7 +301,7 @@ document.querySelectorAll('.board .name,.chamber h2,.day b,.signed,#heart .name,
 const intro = $('#opening'), heart = [...$('#heart').children], bye = [...$('#farewell').children], drape = $('#drape'), jhoola = $('.swing'); document.querySelectorAll('#heart .name,.chamber h2,#farewell .couple').forEach(n => n.classList.add('ink'));
 const rise = (n, a, d = 3) => { css(n, 'opacity', fx(a)); css(n, 'transform', `translate3d(0,${fx((1 - a) * d)}vh,0)`); };
 const words = []; document.querySelectorAll('.letter').forEach(n => { n.setAttribute('aria-label', n.textContent); n.innerHTML = n.innerHTML.trim().split(/<br\s*\/?>/).map(l => l.trim().split(/\s+/).map(w => `<span aria-hidden="true">${w}</span>`).join(' ')).join('<br>'); words.push(...n.querySelectorAll('span')); });
-const parts = rooms.map((n, i) => { css(n, 'zIndex', 20 - i); return { n, ground: n.querySelector('.ground'), frame: n.querySelector('.frame'), arch: n.querySelector('.frame').appendChild(document.createElement('canvas')), inside: n.querySelector('.inside'), h: n.querySelector('h2'), lines: [...n.querySelectorAll('.inside>p')], art: n.querySelector('.art'), rail: n.querySelector('.rail'), lamps: n.querySelector('.lamps'), map: n.querySelector('.map'), pin: n.querySelector('.pin') }; });
+const parts = rooms.map((n, i) => { css(n, 'zIndex', 20 - i); return { n, ground: n.querySelector('.ground'), frame: n.querySelector('.frame'), arch: n.querySelector('.frame').appendChild(document.createElement('canvas')), inside: n.querySelector('.inside'), h: n.querySelector('h2'), lines: [...n.querySelectorAll('.inside>p')], art: n.querySelector('.art'), rail: n.querySelector('.rail'), lamps: n.querySelector('.lamps'), map: n.querySelector('.map'), pin: n.querySelector('.pin'), stage: [...n.querySelectorAll('.ground>.palace,.ground>.lake,.rail,.map,.go')], sun: n.querySelector('.sun') }; });
 // wide screens see the neighbouring arches too, so each gets its own painting
 const widen = () => { rooms.forEach((r, i) => { parts[i].arts = null; const a = r.querySelector('.art'); if (a) for (const k of [-2, -1, 1, 2]) { const c = a.cloneNode(true); c.className = Math.abs(k) > 1 ? 'art beside far' : 'art beside'; c.style.setProperty('--k', k); fresh(c, parts[i]); a.parentNode.append(c); } });
   // and the wardrobe carries on past both ends
@@ -322,15 +322,17 @@ function score(S, walk = 0) {
     const e = step(-.8, 0, q), l = last_ ? 0 : clamp((q - HOLD) / (STAY - HOLD));
     if (!i) css(r.n, 'clipPath', e < 1 ? `circle(${fx(clamp((q + .75) / .7) ** 2.2 * 75)}% at 50% 50%)` : 'none');
     css(r.frame, 'transformOrigin', l > 0 || !i ? '50% 58%' : '50% 100%'); css(r.frame, 'transform', `scale(${fx(l > 0 ? 1 + (big - 1) * l ** 2.3 : i ? .94 + .06 * step(-.8, -.35, q) : 1.3 - .3 * e)})`);
-    css(r.ground, 'opacity', fx(1 - (i ? step(.04, .4, l) : step(.1, .64, l)))); css(r.inside, 'opacity', fx(1 - step(0, i ? .22 : .36, l))); css(r.inside, 'transform', `scale(${fx(1 + Math.min(l, .24) * .5)})`);
-    const late = r.n.id === 'letter' ? .42 : 0; // the letter opens in turn: the ivory wall, the throne, then the words
-    if (r.h) css(r.h, '--w', fx(step(-.64, -.3, q))); r.lines.forEach((n, j) => rise(n, step(-.62 + j * .03 + late, -.36 + j * .03 + late, q))); if (r.art) r.arts.forEach(n => rise(n, step(-.72, -.32, q), 6)); if (r.lamps) css(r.lamps, 'transform', `translate3d(0,${fx((1 - step(-.74, -.25, q)) * -34)}vh,0)`);
-    r.arts.forEach(n => css(n, '--o', fx(step(-.55, .15, q))));
+    css(r.ground, 'opacity', fx(1 - step(.1, .64, l))); css(r.inside, 'opacity', fx(1 - step(0, .36, l))); css(r.inside, 'transform', `scale(${fx(1 + Math.min(l, .24) * .5)})`);
+    const late = !i ? 0 : r.n.id === 'letter' ? .42 : last_ ? .24 : .32; // each room opens in turn: first the wall, then what stands before it, never one through the other
+    if (r.h) css(r.h, '--w', fx(step(-.64 + late, -.3 + late, q))); r.lines.forEach((n, j) => rise(n, step(-.62 + j * .03 + late, -.36 + j * .03 + late, q))); if (r.art) r.arts.forEach(n => rise(n, step(-.72 + late, -.32 + late, q), 6)); if (r.lamps) css(r.lamps, 'transform', `translate3d(0,${fx((1 - step(-.74 + late, -.25 + late, q)) * -34)}vh,0)`);
+    r.stage.forEach(n => css(n, 'opacity', fx(step(-.42, -.08, q)))); // the palace, the map and the wardrobe wait for a clear wall too
+    r.arts.forEach(n => css(n, '--o', fx(step(-.55 + (last_ ? 0 : late / 2), .15 + (last_ ? 0 : late / 2), q))));
     if (r.rail) { const w = clamp(walk / WALK) * (LOOKS - 1), k = Math.min(LOOKS - 2, w | 0); css(r.rail, '--at', fx(k + step(.24, .76, w - k))); }
     if (r.n.id === 'letter') words.forEach((w, j) => { const a = step(-.55 + j * .007 + late, -.35 + j * .007 + late, q); css(w, 'opacity', fx(.12 + .88 * a)); }); if (r.n.id === 'letter') { const c = step(-.45, .34, q); css(jhoola, 'opacity', fx(step(-.42, -.08, q))); css(jhoola, '--a', fx(3.4 * (1 - c) * Math.cos(c * 5)) + 'deg'); } // it is already hanging there, and comes to rest
-    if (r.pin) { const a = clamp((q + .4) / .35), y = 1 - (1 - a) ** 3; css(r.pin, 'transform', `translate3d(0,${fx((y - 1) * 26)}vh,0)`); css(r.pin, 'opacity', fx(step(0, .3, a))); }
-    if (r.map) { const a = step(-.72, -.25, q); css(r.map, 'transform', `translate3d(0,${fx((1 - a) * 8)}vh,0)`); css(r.map.querySelector('img'), 'transform', `scale(${fx(1.25 - .25 * a)})`); }
-    if (r.n.id === 'mehendi') hands.forEach((h, j) => css(h, '--d', fx(step(-.62 + j * .02, -.3 + j * .025, q))));
+    if (r.pin) { const a = clamp((q + .4 - late) / .35), y = 1 - (1 - a) ** 3; css(r.pin, 'transform', `translate3d(0,${fx((y - 1) * 26)}vh,0)`); css(r.pin, 'opacity', fx(step(0, .3, a))); }
+    if (r.sun) css(r.sun, 'opacity', fx(step(-.08, 0, q))); // behind the palace: never seen through it
+    if (r.map) { const a = step(-.72 + late, -.25 + late, q); for (const n of r.stage) css(n, 'transform', `translate3d(0,${fx((1 - a) * 8)}vh,0)`); css(r.map.querySelector('img'), 'transform', `scale(${fx(1.25 - .25 * a)})`); }
+    if (r.n.id === 'mehendi') hands.forEach((h, j) => css(h, '--d', fx(step(-.62 + j * .02 + late, -.3 + j * .025 + late, q))));
   });
   // the curtain of the opening is drawn over the wardrobe, and parts again on the lake at night
   const z = S - LAKE, shut = z < 1.1 ? step(.12, .95, z) : 1 - step(1.24, 2.2, z); css(drape, 'visibility', shut > .002 ? 'visible' : 'hidden'); if (shut > .002) [...drape.children].forEach((n, i) => css(n, 'transform', `translate3d(${fx((1 - shut) * (i ? 62 : -62))}%,0,0) scaleX(${fx(.3 + .7 * shut)})`));
@@ -467,7 +469,8 @@ let nap = 0; const wakeUp = () => { if (nap) { clearTimeout(nap); nap = 0; reque
 function frame(t) {
   if (idle > 150 && S > FIRST + .02 && S < LAKE + HOLD && aim >= 0 && at === goal()) nap = setTimeout(() => { nap = 0; requestAnimationFrame(frame); }, 200); else requestAnimationFrame(frame); const raw = (t - t0) / 1000, dt = Math.min(.05, raw || .016); t0 = t; clock += dt * (still ? .1 : 1);
   const g = goal(); if (at === null) at = g; const old = at, left = Math.abs(g - at), back = g < at;
-  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at > FIRST + .34 && at < FIRST + STAY + .3 ? (at < FIRST + .5 ? 3 : .45) : at >= FIRST + STAY + .3 && at < FIRST + 2 * STAY + .3 ? 1.45 : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
+  const hall = (at - FIRST) % STAY; // every room opens onto the next at the same unhurried walk
+  pace += ((at < FIRST && back ? 3 : at > LAKE + WALK + .02 ? (back ? 1.7 : at > CALM + WALK - .45 && at < CALM + WALK + .2 ? .62 : .85) : at > FIRST + .34 && at < LAST ? (hall > .34 && hall < (back ? .94 : .5) ? (back ? 1.5 : 3) : at > LAST - 1.2 ? .37 : .45) : at >= FIRST && at < LAKE + WALK + HOLD ? 1.9 : at > 8.45 && at < FIRST ? .95 : at > stops[0] - .02 && at < FIRST ? .42 : at > SLOW && at < FIRST ? .52 : at < FIRST ? 1.05 : 3) - pace) * (1 - Math.exp(-dt * 6)); // unhurried through the opening, and slowest where the lotus opens on the names
   // a scene listens again once it has arrived; if a guest then waits, a hand shows the way without a word
   rested = Math.abs(goal() - at) < .04 && ready ? rested + clamp(raw, dt, .3) : 0; const show_ = aim < stops.length - 1 && rested > (aim < 0 ? 5 : 6); if (show_ !== cue.classList.contains('show')) cue.classList.toggle('show', show_);
   const most = still ? 99 : pace * dt;
