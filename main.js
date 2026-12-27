@@ -1,4 +1,4 @@
-import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=10';
+import { picture, engine, quad, grid, lathe, disc, place } from './engine.js?v=11';
 
 /* ---------- small maths ---------- */
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
@@ -298,7 +298,7 @@ paint.world = later.then(async () => {
 const memo = new WeakMap(), css = (n, k, v) => { let m = memo.get(n); if (!m) memo.set(n, m = {}); if (m[k] === v) return; m[k] = v; k[0] === '-' ? n.style.setProperty(k, v) : n.style[k] = v; }, fx = n => n.toFixed(4);
 // gold leaf is laid over the letters themselves, so the words stay ordinary text underneath
 document.querySelectorAll('.board .name,.chamber h2,.day b,.signed,#heart .name,#farewell .name,#farewell .when').forEach(n => { n.classList.add('foil'); n.dataset.t = n.innerHTML.replace(/<br\s*\/?>/g, '\n').replace(/&amp;/g, '&').trim(); });
-const intro = $('#opening'), heart = [...$('#heart').children], bye = [...$('#farewell').children], drape = $('#drape'); document.querySelectorAll('#heart .name,.chamber h2,#farewell .couple').forEach(n => n.classList.add('ink'));
+const intro = $('#opening'), heart = [...$('#heart').children], bye = [...$('#farewell').children], drape = $('#drape'), pair = $('#pair'); document.querySelectorAll('#heart .name,.chamber h2,#farewell .couple').forEach(n => n.classList.add('ink'));
 const rise = (n, a, d = 3) => { css(n, 'opacity', fx(a)); css(n, 'transform', `translate3d(0,${fx((1 - a) * d)}vh,0)`); };
 const words = []; document.querySelectorAll('.letter').forEach(n => { n.setAttribute('aria-label', n.textContent); n.innerHTML = n.innerHTML.trim().split(/<br\s*\/?>/).map(l => l.trim().split(/\s+/).map(w => `<span aria-hidden="true">${w}</span>`).join(' ')).join('<br>'); words.push(...n.querySelectorAll('span')); });
 const parts = rooms.map((n, i) => { css(n, 'zIndex', 20 - i); return { n, ground: n.querySelector('.ground'), frame: n.querySelector('.frame'), arch: n.querySelector('.frame').appendChild(document.createElement('canvas')), inside: n.querySelector('.inside'), h: n.querySelector('h2'), lines: [...n.querySelectorAll('.inside>p')], art: n.querySelector('.art'), rail: n.querySelector('.rail'), lamps: n.querySelector('.lamps'), map: n.querySelector('.map'), pin: n.querySelector('.pin') }; });
@@ -332,6 +332,7 @@ function score(S, walk = 0) {
   });
   // the curtain of the opening is drawn over the wardrobe, and parts again on the lake at night
   const z = S - LAKE, shut = z < 1.1 ? step(.12, .95, z) : 1 - step(1.24, 2.2, z); css(drape, 'visibility', shut > .002 ? 'visible' : 'hidden'); if (shut > .002) [...drape.children].forEach((n, i) => css(n, 'transform', `translate3d(${fx((1 - shut) * (i ? 62 : -62))}%,0,0) scaleX(${fx(.3 + .7 * shut)})`));
+  css(pair, 'visibility', z > 1.9 ? 'visible' : 'hidden'); css(pair, '--b', fx(step(1.95, 2.7, z))); css(pair, '--c', fx(step(2.25, 3.3, z)));
   css($('#farewell'), 'visibility', z > 3 ? 'visible' : 'hidden'); css(bye[0], '--w', fx(step(3.1, 3.65, z))); rise(bye[1], step(3.5, 3.8, z)); rise(bye[2], step(3.7, 4, z));
 }
 
@@ -407,11 +408,12 @@ let rustle = () => { };
    nothing moves until everything is here: every painting, both typefaces, the 3D lake and the start of the song.
    a lotus opens inside a ring of marigolds as they arrive, and only then is the curtain shown */
 const later = (p, ms) => Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, ms))]); let ready = false, arrive; const arrived = new Promise(r => { arrive = r; }); // the whole song is long, so it never competes with a picture
-const ART = 'bay0 bay1 bay2 buttis couple couple-front couple-her-lids couple-his-lids curtain dhol diya feather floor frame-blessing frame-couple frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel urli'.split(' ').map(n => `img/${n}.webp`);
+const ART = 'bay0 bay1 bay2 buttis couple couple-front couple-her-lids couple-his-lids curtain dhol diya feather floor frame-blessing frame-dress frame-haldi frame-letter frame-map frame-mehendi frame-reception frame-sangeet frame-venue frame-vivah ganesh-body ganesh-ear ganesh-feet ganesh-lids ganesh-petal0 ganesh-petal1 ganesh-trunk kalash lantern leaf look0 look1 look2 look3 look4 map mari0 mari1 mari2 marigold pair0 pair1 pair2 palace peabody screen skyline stick strand tassel urli'.split(' ').map(n => `img/${n}.webp`);
 const furnish = async r => { r.wall = await picture(`img/frame-${r.n.id}.webp`).catch(() => null); r.frame.dataset.on = 1;
   r.n.querySelectorAll('.palace').forEach(n => { n.style.backgroundImage = 'url(img/palace.webp)'; });
-  await Promise.all([...r.n.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } })); };
-{ const seed = $('#loader'), jobs = [...ART.map(u => [picture(u), 1]), [Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))), 1], [later(readyMusic() || Promise.resolve(), 25000), 5], [paint ? later(paint.world, 45000) : Promise.resolve(), 4], ...parts.map(r => [furnish(r), .5])];
+  await hang(r.n); };
+const hang = box => Promise.all([...box.querySelectorAll('[data-src]')].map(async n => { const u = n.dataset.src; n.removeAttribute('data-src'); if (await picture(u).catch(() => null)) { n.src = u; await n.decode().catch(() => { }); } }));
+{ const seed = $('#loader'), jobs = [...ART.map(u => [picture(u), 1]), [Promise.all(['Elsie', 'Tenor'].map(f => document.fonts.load(`20px ${f}`))), 1], [later(readyMusic() || Promise.resolve(), 25000), 5], [paint ? later(paint.world, 45000) : Promise.resolve(), 4], ...parts.map(r => [furnish(r), .5]), [hang(pair), .5]];
   let got = 0, seen = 0, then = performance.now(); const from = then, LEAST = 2000; // never shorter than two seconds, and as long as it takes beyond that
   const all = jobs.reduce((a, [, w]) => a + w, 0); jobs.forEach(([p, w]) => p.catch(() => { }).then(() => { got += w; }));
   const grow = now_ => { const d = Math.min(.05, (now_ - then) / 1000), real = Math.min(got / all, (now_ - from) / (LEAST - 450)); then = now_; seen = Math.min(real, seen + Math.max((real - seen) * 9, .12) * d); seed.style.setProperty('--p', seen.toFixed(4)); seed.setAttribute('aria-valuenow', Math.round(seen * 100));

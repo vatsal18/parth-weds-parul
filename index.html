@@ -21,9 +21,9 @@
 <meta name="theme-color" content="#5a0f1e">
 <link rel="preload" href="fonts/elsie.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/tenor.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="main.js?v=10">
-<link rel="modulepreload" href="engine.js?v=10">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="modulepreload" href="main.js?v=11">
+<link rel="modulepreload" href="engine.js?v=11">
+<link rel="stylesheet" href="style.css?v=11">
 <script>document.documentElement.className = 'js'</script>
 </head>
 <body>
@@ -59,15 +59,6 @@
       <p class="letter">Now two families are becoming one, and we cannot imagine that day without you. Come early, stay late, dance with us. Your being there is the blessing we need.</p>
       <p class="signed">Parth &amp; Parul</p>
       <div class="art"><div class="box ponds"><img data-src="img/pair0.webp" alt=""><img class="bloom" data-src="img/pair1.webp" alt=""><img class="bloom two" data-src="img/pair2.webp" alt=""></div></div>
-    </div>
-    <div class="frame"></div>
-  </section>
-
-  <!-- The couple, from the caricature the family chose -->
-  <section class="chamber" id="couple">
-    <div class="ground"></div>
-    <div class="inside">
-      <div class="art"><img class="strand" data-src="img/strand.webp" alt=""><img class="strand" data-src="img/strand.webp" alt=""><div class="box duo-box"><div class="rise"><div class="duo"><img data-src="img/couple.webp" alt="Caricature of Parth and Parul in their wedding clothes"><img class="wink his" data-src="img/couple-his-lids.webp" alt=""><img class="wink hers" data-src="img/couple-her-lids.webp" alt=""></div></div><img class="bank" data-src="img/couple-front.webp" alt=""></div></div>
     </div>
     <div class="frame"></div>
   </section>
@@ -173,6 +164,9 @@
 
   <div id="drape" aria-hidden="true"><i></i><i></i></div>
 
+  <!-- the two silks led here: the couple under their own mandap, while the sky lights up -->
+  <div id="pair"><div class="rise"><div class="duo"><img data-src="img/couple.webp" alt="Parth and Parul in their wedding clothes, drawn as a caricature"><img class="wink his" data-src="img/couple-his-lids.webp" alt=""><img class="wink hers" data-src="img/couple-her-lids.webp" alt=""></div></div><img class="bank" data-src="img/couple-front.webp" alt=""></div>
+
   <section id="farewell">
     <p class="couple"><span class="name">Parth</span><span class="weds">weds</span><span class="name">Parul</span></p>
     <p class="when">21 February 2027</p>
@@ -182,6 +176,6 @@
 </main>
 <button id="cue" type="button" aria-label="Next" data-at="true"><svg viewBox="-6 -72 92 206" aria-hidden="true"><g class="way"><path d="M33 -24Q46 -16 56 0Q42 -3 33 -11Q24 -3 10 0Q20 -16 33 -24Z"/><path d="M33 -46Q46 -38 56 -22Q42 -25 33 -33Q24 -25 10 -22Q20 -38 33 -46Z"/><path d="M33 -68Q46 -60 56 -44Q42 -47 33 -55Q24 -47 10 -44Q20 -60 33 -68Z"/></g><g class="finger"><g fill="none" stroke="#5a1a12" stroke-linecap="round" stroke-linejoin="round"><path d="M33 58V17" stroke-width="21"/><path d="M47 56V62M59 59V65M69 64V69" stroke-width="17"/><path d="M31 80L16 63" stroke-width="17"/><path d="M33 66H68V82Q66 92 60 96H42Q36 92 33 82Z" fill="#5a1a12" stroke-width="13"/><path d="M42 96V106H60V96" fill="#5a1a12" stroke-width="11"/></g><g fill="none" stroke="#e9ae80" stroke-linecap="round" stroke-linejoin="round"><path d="M33 58V17" stroke-width="16"/><path d="M47 56V62M59 59V65M69 64V69" stroke-width="12"/><path d="M31 80L16 63" stroke-width="12"/><path d="M33 66H68V82Q66 92 60 96H42Q36 92 33 82Z" fill="#e9ae80" stroke-width="8"/><path d="M42 96V106H60V96" fill="#e9ae80" stroke-width="6"/></g><path d="M28.6 15Q28.6 11.6 33 11.6T37.4 15V19Q33 22.500 28.600 19Z" fill="#f7cfae"/><path d="M27 29H39M27 34.500H39" stroke="#a5371f" stroke-width="2.600"/><path d="M41 54V63M53 57V66M64 61V69" fill="none" stroke="#a96440" stroke-width="2.4" stroke-linecap="round"/><path d="M50 73l3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#a5371f"/><path d="M37 101H65" stroke="#efb352" stroke-width="6" stroke-linecap="round"/><path d="M37 108H65" stroke="#c2183c" stroke-width="6" stroke-linecap="round"/><path d="M37 115H65" stroke="#efb352" stroke-width="6" stroke-linecap="round"/></g></svg></button>
 <button id="music" data-opening="audio/opening.mp3" data-song="audio/chaap-tilak.mp3" type="button" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><g class="note"><path d="M17 34V12L37 8V30" fill="none" stroke="#5a0f1e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 34V12L37 8V30M17 18L37 14" fill="none" stroke="#ffd98a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.500 35C15 41 8 42 5 39C6 33 12 30 18.500 32ZM38.500 31C35 37 28 38 25 35C26 29 32 26 38.500 28Z" fill="#ff9a1f" stroke="#5a0f1e" stroke-width="2.200" stroke-linejoin="round"/></g><g class="sound" fill="none" stroke-linecap="round"><path d="M44 14q5 6 0 13" stroke="#5a0f1e" stroke-width="6"/><path d="M44 14q5 6 0 13" stroke="#ffd98a" stroke-width="2.6"/></g></svg></button>
-<script type="module" src="main.js?v=10" onerror="document.documentElement.className=''"></script>
+<script type="module" src="main.js?v=11" onerror="document.documentElement.className=''"></script>
 </body>
 </html>
