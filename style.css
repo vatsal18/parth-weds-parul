@@ -234,11 +234,11 @@ html:not(.js) #drape{display:none}
 #start{position:fixed;z-index:40;left:50%;bottom:calc(var(--vh)*6 + env(safe-area-inset-bottom));width:max(252px,min(66vw,calc(var(--vh)*40)));aspect-ratio:260/68;translate:-50% 0;border:0;padding:0;background:none;color:#5c0a1e;cursor:pointer;transition:opacity .6s,visibility 0s .6s,scale .25s}
 #start svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#start span{position:relative;font:400 max(24px,min(6.3vw,calc(var(--vh)*3.8)))/1 Elsie,Georgia,serif;white-space:nowrap}
 #start:active{scale:.97}.started #start{opacity:0;visibility:hidden;pointer-events:none}
-.stud{position:fixed;z-index:40;bottom:calc(var(--vh)*1.7 + env(safe-area-inset-bottom));width:max(50px,calc(var(--vh)*6.2));aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
+.stud{--in:16px;position:fixed;z-index:40;bottom:var(--in);width:max(50px,calc(var(--vh)*6.2));aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 .started .stud{opacity:1;visibility:visible;transition:opacity 1.4s .9s,visibility 0s .9s}
-/* on a phone they stand just inside the feet of the arch, on a wide screen in its corners */
-.stud{--in:max(22px,50% - var(--vh)*21.1 + 6px)}@media(min-aspect-ratio:3/4){.stud{--in:max(24px,env(safe-area-inset-left),env(safe-area-inset-right))}}#music{left:var(--in)}#play{right:var(--in)}
-@media(max-height:620px) and (max-aspect-ratio:3/4){.stud{width:46px;bottom:calc(var(--vh)*.9 + env(safe-area-inset-bottom))}:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-3.6)}}
+/* the same small gap from the side and from the bottom, on every screen */
+#music{left:var(--in)}#play{right:var(--in)}@media(min-width:900px){.stud{--in:22px}}
+@media(max-height:700px) and (max-aspect-ratio:3/4){.stud{--in:14px;width:46px}:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-3.6)}}
 .stud svg{display:block;width:100%;height:100%;overflow:visible}.rose{fill:#5f0d20;stroke:#f1c266;stroke-width:1.8;stroke-linejoin:round}.bead{fill:none;stroke:#f1c266;stroke-width:1.1;stroke-dasharray:.01 3.236;stroke-linecap:round;stroke-width:1.7}
 .stud:active .rose{fill:#8a1a33}:is(#start,.stud):focus-visible{outline:3px solid #fff0d2;outline-offset:3px;border-radius:14px}
 .mute{fill:none;stroke:#5f0d20;stroke-width:6.5;stroke-linecap:round;opacity:0;transition:opacity .25s}.mute.top{stroke:#ffdc93;stroke-width:2.6}.note{transition:opacity .25s}#music[aria-pressed=false] .mute{opacity:1}#music[aria-pressed=false] .note{opacity:.6}
