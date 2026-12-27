@@ -231,8 +231,9 @@ html:not(.js) #drape{display:none}
 .js,.js *{touch-action:pinch-zoom}.js .map{pointer-events:none}
 /* a hennaed hand, only when a guest has been waiting: always in the same corner */
 #cue{position:fixed;z-index:39;border:0;padding:0;background:none;cursor:pointer;opacity:0;transition:opacity .35s}#cue.show{opacity:1;transition-duration:1.4s}
+:is(#haldi,#mehendi,#sangeet,#vivah,#reception) .art{translate:0 calc(var(--vh)*-2.6)} /* the functions stand a little higher, clear of the hand */
 #cue svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#cue{height:max(90px,calc(var(--vh)*14.2));aspect-ratio:138/363;right:max(2px,calc(50% - min(74vw,var(--vh)*38)/2 - 12vw));bottom:calc(5px + env(safe-area-inset-bottom))}@media(min-aspect-ratio:3/4){#cue{right:calc(50% - min(74vw,var(--vh)*38)/2 - var(--vh)*9)}}
+#cue{height:max(90px,calc(var(--vh)*14.2));aspect-ratio:138/363;right:max(2px,calc(50% - min(74vw,var(--vh)*38)/2 - 12vw));bottom:calc(var(--vh)*3.2 + env(safe-area-inset-bottom))}@media(min-aspect-ratio:3/4){#cue{right:calc(50% - min(74vw,var(--vh)*38)/2 - var(--vh)*9)}}
 .finger{animation:beckon 3.6s cubic-bezier(.45,0,.2,1) infinite}.way{animation:rise 3.6s ease-in-out infinite}
 #cue:not(.show) *{animation-play-state:paused}
 @keyframes beckon{0%{transform:translateY(4%);opacity:0}16%{transform:translateY(4%);opacity:1}62%{transform:translateY(-4%);opacity:1}84%,100%{transform:translateY(-4.5%);opacity:0}}
