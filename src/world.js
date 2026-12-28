@@ -1,8 +1,7 @@
 import {T,FOV,TAN,cv,gold,gem,pearl,M,D,inst,ring,petal,gemG,ballG,HUES,plume,leaf,U,plumage,plaque,ink,soft,skyline,terrace,place} from './parts.js';
 import {TAU,clamp,mix,step,R} from './kit.js';
-import {rooms,ORDER,maps} from './scenes.js';
-// when each scene takes over from the last, in seconds
-const LAST=[11.5,14,10.5,11.5,10.5,10.5,10.5,10.5,12.5,12.5];export const AT=LAST.reduce((a,d)=>[...a,a.at(-1)+d],[22.4]),END=AT.at(-1)+17,HALF=1.95;const glide=(a,b,t)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x)};
+// the opening, in 3D: the curtain of feathers, the peacock on the terrace, and the names. Everything after it is painted (pages.js)
+const glide=(a,b,t)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x)};
 const {PI,sin,cos,abs,max,min}=Math;
 const medal=(p,r)=>{const g=new T.Group();
   M(new T.TorusGeometry(r,r*.075,20,110),gold(),0,0,.06,g);
@@ -29,7 +28,7 @@ const peacock=p=>{const g=new T.Group(),cu=new T.CatmullRomCurve3([[0,-1.2,.1],[
   for(const k of[-1,1]){M(new T.CylinderGeometry(.045,.055,.5,10),gold({color:0xd9a86a,roughness:.5}),k*.24,-1.38,.36,g);for(let i=-1;i<2;i++){const f=M(ballG,gold({color:0xd9a86a,roughness:.5}),k*.24+i*.075,-1.6,.47,g);f.scale.set(.034,.034,.14);f.rotation.y=i*.5}}
   p.add(g);return{g,hd,crest,mant}};
 
-export const build=async(canvas,rest)=>{
+export const build=async(canvas,rest,LEAVE)=>{
   const rn=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1.08;
   const S=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,.05,90);S.background=new T.Color(0x04201f);
   {const s=new T.Scene();s.background=new T.Color(0x1a0d08);const p=(x,y,z,w,h,...c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(...c),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};p(0,7,3,7,2,9,6.6,3.6);p(-7,2,3,1.4,6,9,6.6,3.6);p(7,1,4,1,6,6.3,4.6,2.5);p(3,3,8,2,1,8,7,6);p(-3,-6,4,8,2,1.2,2.2,2.4);p(0,1,9,5,3,1.15,.8,.42);p(0,0,-8,9,2,3.1,2.3,1.2);for(let i=0;i<14;i++)p(R(8,-8),R(8,-3),R(8,2),.25,.25,14,11,7);const g=new T.PMREMGenerator(rn);S.environment=g.fromScene(s,.015).texture;g.dispose()}
@@ -68,16 +67,6 @@ export const build=async(canvas,rest)=>{
   /* gold dust that rises as the train opens */
   const DN=150,dust=new Float32Array(DN*3),seed=[...Array(DN)].map(()=>[R(3.2,-3.2),R(1),R(1.8,-.2),R(TAU),R(1,.5)]);const motes=pts(dust,.075,0xffd98a);S.add(motes);
 
-  /* fire in the night sky: every spark is worked out on the graphics chip from its shell's age */
-  const SH=8,SP=110,fg=new T.BufferGeometry(),fd=new Float32Array(SH*SP*4);for(let i=0;i<SH*SP;i++){const z=R(1,-1),a=R(TAU),k=Math.sqrt(1-z*z);fd.set([cos(a)*k,sin(a)*k,Math.floor(i/SP),R(1)],i*4)}fg.setAttribute('position',new T.BufferAttribute(new Float32Array(SH*SP*3),3));fg.setAttribute('q',new T.BufferAttribute(fd,4));
-  const fu={s:{value:[...Array(SH)].map(()=>new T.Vector4(0,0,-1,1))},c:{value:[...Array(SH)].map(()=>new T.Color())},z:{value:1}},fw=new T.Points(fg,new T.ShaderMaterial({uniforms:fu,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`uniform vec4 s[${SH}];uniform vec3 c[${SH}];uniform float z;attribute vec4 q;varying vec4 v;void main(){int i=int(q.z+.5);vec4 S=s[0];vec3 C=c[0];for(int j=0;j<${SH};j++)if(j==i){S=s[j];C=c[j];}float a=S.z,b=a-.85;vec3 p;float o,g=1.;if(b<0.){float f=max(0.,a/.85-q.w*.10);p=vec3(S.x+sin(f*9.)*.03,mix(-1.5,S.y,1.-(1.-f)*(1.-f)),0.);o=step(0.,a)*step(.8,q.w+.0)*(q.w-.3)*.8;g=.7;}else{float e=1.-exp(-b*2.1);p=vec3(S.xy+q.xy*S.w*e*(.82+.18*q.w)-vec2(0.,b*b*.22),0.);o=smoothstep(2.6,.7,b)*(1.-.5*smoothstep(1.,2.4,b)*step(.5,fract(q.w*37.+b*7.)));g=1.15-.25*b;}v=vec4(mix(vec3(1.,.95,.8),C,smoothstep(-.05,.45,b)),o);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.,z*g*(.7+q.w*.6));}`,fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(v.rgb,v.a*smoothstep(.5,.12,d));\n#include <colorspace_fragment>\n}'}));fw.frustumCulled=false;fw.position.z=-9;fw.visible=false;S.add(fw);const FC=[0xffc94f,0xff5d8f,0x4fe0d2,0xffe9b8,0xff7a3c,0x8fe08a],fired=[];
-
-  /* between two scenes a ring of feathers closes over the first and opens on the next */
-  const IR=[14,20,26,32,38,44,50,56],blades=[];IR.forEach((n,r)=>{for(let i=0;i<n;i++)blades.push({a:(i+(r%2)/2)/n*TAU,r,z:r*.12})});const iris=new T.Group();iris.scale.setScalar(1/6);S.add(iris);const ib=plumage(map,blades.length);iris.add(ib);ib.position.z=-6;ib.renderOrder=20;blades.forEach((f,i)=>ib.setColorAt(i,new T.Color().setScalar(1-(f.r%2)*.14)));
-  const iu={r:{value:1},c:{value:new T.Color(0x04201f)}},ip=M(new T.PlaneGeometry(60,30),new T.ShaderMaterial({uniforms:iu,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 p;uniform float r;uniform vec3 c;void main(){if(length(p)<r)discard;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}),0,0,-7.4,iris);
-  const fire=new T.PointLight(0xff8a30,0,7,1.4);S.add(fire);
-  const room=await rooms(map,await new T.TextureLoader().loadAsync('img/map.webp').then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}),rest);ORDER.forEach(k=>S.add(room[k].g));
-
   let W=1,H=1,F=1,FH=1,dpr=min(devicePixelRatio||1,2);
   const size=(w,h)=>{W=w;H=h;const a=w/h;cam.aspect=a;cam.updateProjectionMatrix();rn.setPixelRatio(dpr);rn.setSize(w,h,false);F=max(1,.45/a);FH=max(10.6,1.42*1.2/(TAN*a));sign.scale.setScalar(min(1,1.62*a*TAN*12.4/1.0/1.62));};
   let still=false;
@@ -98,18 +87,6 @@ export const build=async(canvas,rest)=>{
     sun.position.set(-3+(still?0:sin(c*.35)*2.6),6,8);
     const da=step(4.6,7,t)*(1-step(12.2,13.4,t));motes.visible=da>.01;if(motes.visible){motes.material.opacity=da*.9;for(let i=0;i<DN;i++){const s=seed[i],y=(s[1]+c*.045*s[4])%1;dust[i*3]=s[0]+sin(c*.5+s[3])*.25;dust[i*3+1]=-2.4+y*7;dust[i*3+2]=s[2]}motes.geometry.attributes.position.needsUpdate=true}
   };
-  const base=()=>14.65*F;
-  const chamber=(k,l,c,d)=>{const q=room[k],D0=base(),flat=k==='map'||k==='dress',go=1+.17*Math.pow(1-clamp((l+HALF)/(HALF+4.6)),3)-(flat?0:.022*l/d)-.13*Math.pow(clamp((l-d+HALF)/(2*HALF)),2),sway=still||flat?0:1;cam.up.set(0,1,0);cam.position.set(sin(c*.21)*.16*sway,flat?0:1.7,D0*go);cam.lookAt(0,flat?0:-.06,0);U.uS.value=still?0:1;q.g.visible=true;q.draw(l,c,2*TAN*D0*cam.aspect+1);if(k==='vivah'){fire.position.set(...q.fire);fire.intensity=step(1,3.4,l)*(4+(still?0:sin(c*9)*.5+sin(c*15.7)*.35))}};
-  const farewell=(l,c,on)=>{night.visible=motes.visible=true;U.uS.value=still?0:1;const D0=24.4*F*(1+.12*Math.pow(1-clamp((l+HALF)/(HALF+7)),3)),y=3.78+(F-1)*1.3;cam.up.set(0,1,0);cam.position.set(still?0:sin(c*.17)*.2,y+.7,D0);cam.lookAt(0,y,0);terraceAt(3+l,c,-1.1);fw.visible=l>.5;fu.z.value=.12*H*dpr/(2*TAN*(D0+9));
-    const hw=min(9,TAN*(D0+9)*cam.aspect*.82);for(let i=0;i<SH;i++){const P=4.1+i*.31,u=(c*.92)/P+i*.618,k=Math.floor(u),a=(u-k)*P,h=n=>{const x=sin(n*127.1+i*311.7+k*74.7)*43758.5453;return x-Math.floor(x)},x=(h(1)*2-1)*hw,s=fu.s.value[i],ok=l-a>3.2||s.z>0&&fired[i]===k;if(l-a>3.2)fired[i]=k;s.set(x,5.8+h(2)*6,ok&&!still?a:-1,1.9+h(3)*1.2);fu.c.value[i].setHex(FC[Math.floor(h(4)*FC.length)]);if(ok&&on&&a>.85&&a<1.05&&fired[i+SH]!==k){fired[i+SH]=k;api.boom?.(x/hw,.55+h(5)*.45)}}};
-  const api={};let shown=-1;
   /* t: where the story stands, in seconds. c: the breathing clock, which never needs the story */
-  const draw=(t,c,on)=>{U.uT.value=c;let i=-1;while(i<AT.length-1&&t>=AT[i+1])i++;const l=i<0?t:t-AT[i];
-    front.visible=night.visible=heart.visible=motes.visible=fw.visible=false;fire.intensity=0;ORDER.forEach(k=>{room[k].g.visible=false});
-    if(i<0){opening(t,c);const p=clamp((t-AT[0]+HALF)/HALF);cam.position.z-=(cam.position.z-EYE[2]-.5)*.2*p*p}else if(i<ORDER.length)chamber(ORDER[i],l,c,LAST[i]);else farewell(l,c,on);
-    // the ring: R is how wide it stands open
-    const n=AT.findIndex(a=>abs(t-a)<HALF);api.hole=null;iris.visible=n>=0;if(n>=0){const x=(t-AT[n])/HALF,far=Math.hypot(1,cam.aspect)*TAN*6+.35,e=glide(0,1,abs(x)),rr=far*(e*.72+Math.pow(abs(x),1.7)*.28),key=n<ORDER.length?room[ORDER[n]].hue:'green';ib.material.map=maps[key];if(shown!==key){shown=key;iu.c.value.setHex({green:0x06302a,haldi:0x7a3a06,mehendi:0x14300f,sangeet:0x3c0724,vivah:0x3a050d,night:0x05173a}[key])}
-      iris.position.copy(cam.position);iris.quaternion.copy(cam.quaternion);iu.r.value=(rr+.42)*7.4/6;blades.forEach((f,j)=>{const o=f.r*.46+max(0,rr)*(1+f.r*.05)-.1*clamp(1-rr*2);place(ib,j,f.a+PI+x*(.5-f.r*.03),0,-(o+1.5),f.z,.62,1.5,.2)});ib.instanceMatrix.needsUpdate=true;api.hole=max(0,rr+.1)/(TAN*6)*H/2}
-    api.scene=i;api.local=l;api.unit=H/(2*TAN*base());rn.render(S,cam)};
-
-  return Object.assign(api,{draw,size,calm:v=>{still=v},soften(){if(dpr<=1)return false;dpr=max(1,dpr*.82);size(W,H);return true},async warm(){for(const v of S.children)v.visible=true;await rn.compileAsync(S,cam);for(const t of[0,3,8,12.6,18,...AT.map(a=>a+.6),END]){draw(t,1);await rest()}draw(0,0)},unit0:()=>H/(2*TAN*14.65*F),rn,S,cam})};
+  const draw=(t,c)=>{U.uT.value=c;opening(t,c);const p=clamp((t-LEAVE)/1.95);cam.position.z-=(cam.position.z-EYE[2]-.5)*.2*p*p;rn.render(S,cam)};
+  return {draw,size,calm:v=>{still=v},soften(){if(dpr<=1)return false;dpr=max(1,dpr*.82);size(W,H);return true},async warm(){for(const v of S.children)v.visible=true;await rn.compileAsync(S,cam);for(const t of[0,3,8,12.6,14.2,18]){draw(t,1);await rest()}draw(0,0)},rn,S,cam}};

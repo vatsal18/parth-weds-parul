@@ -1,0 +1,9 @@
+// the pictures that are painted stroke by stroke: feathers, walls and the palace
+import {plume,HUES,skyline} from '../src/parts.js';
+import {R,TAU,clamp} from '../src/kit.js';
+const out={},cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+for(const h of Object.keys(HUES)){const s=plume(HUES[h],384).image,[c,g]=cvs(220,820);g.imageSmoothingQuality='high';for(let y=0;y<820;y++){const t=1-y/820,k=.3+.7*(t<.72?Math.pow(t/.72,.8):1),w=220*k;g.drawImage(s,0,y*1536/820,384,1536/820+.6,110-w/2,y,w,1.4)}out['feather-'+h]=c.toDataURL('image/webp',.9)}
+const WALL={green:['#042724','#0a4a44','#04211f','#e8b65a'],haldi:['#f8c84e','#f3ae30','#e08a22','#a8420f'],mehendi:['#0f3a22','#1c5a33','#0a2a18','#d8c77a'],sangeet:['#4a0a3c','#7d1258','#33062c','#ffb45a'],vivah:['#4d0716','#7e0f22','#3a0610','#f0b64a'],night:['#050f2c','#0c2a58','#040c22','#e6cf9a']};
+for(const[k,[a,b,c0,bt]]of Object.entries(WALL)){const[c,g]=cvs(512,1400),l=g.createLinearGradient(0,0,0,1400);l.addColorStop(0,a);l.addColorStop(.55,b);l.addColorStop(1,c0);g.fillStyle=l;g.fillRect(0,0,512,1400);g.strokeStyle=g.fillStyle=bt;for(let r=0;r<16;r++)for(let i=-1;i<4;i++){const x=(i+(r%2)/2)*128+64,y=r*90+34;g.save();g.translate(x,y);g.globalAlpha=k==='haldi'?.2:.13;g.lineWidth=1.6;for(let q=-2;q<3;q++){g.save();g.rotate(q*.5);g.beginPath();g.moveTo(0,8);g.bezierCurveTo(9,-4,8,-20,0,-30+Math.abs(q)*4);g.bezierCurveTo(-8,-20,-9,-4,0,8);q%2?g.stroke():g.fill();g.restore()}g.beginPath();g.arc(0,16,3,0,TAU);g.fill();g.beginPath();g.arc(-9,14,1.8,0,TAU);g.arc(9,14,1.8,0,TAU);g.fill();g.restore()}
+  for(let i=0;i<14000;i++){g.fillStyle=i%2?'rgba(255,240,210,.02)':'rgba(0,0,0,.025)';g.fillRect(R(512),R(1400),2,2)}out['wall-'+k]=c.toDataURL('image/webp',.86)}
+out.palace=skyline('#c9785c','#a3524a','#74323f','#ffe9ae','#54232f').image.toDataURL('image/webp',.9);out.nightpalace=skyline().image.toDataURL('image/webp',.9);window.painted=out;
