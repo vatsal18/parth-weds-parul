@@ -1,14 +1,17 @@
-@font-face{font-family:Federo;src:url(fonts/federo.woff2) format("woff2");font-display:block}
-:root{--vh:1vh;color-scheme:dark}@supports(height:1svh){:root{--vh:1svh}}
+/* the two voices of the invitation: Elsie for what is said, Tenor for the particulars */
+@font-face{font-family:Elsie;src:url(fonts/elsie.woff2) format("woff2");font-display:block}
+@font-face{font-family:Tenor;src:url(fonts/tenor.woff2) format("woff2");font-display:block}
+/* --u is the unit of every gap; --k is one metre of the 3D rooms, on this screen */
+:root{--vh:1vh;--u:min(2vw,.92vh);--k:100px;--ivory:#fff0d2;color-scheme:dark}@supports(height:1svh){:root{--vh:1svh;--u:min(2vw,.92svh)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#04201f;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-body{font:400 18px/1.4 Federo,Optima,sans-serif;color:#ffe9b4;text-align:center;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{font:400 max(15px,calc(var(--u)*2.3))/1.6 Tenor,Optima,"Gill Sans",sans-serif;color:var(--ivory);text-align:center;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #scene{position:fixed;left:0;top:0;width:100%;height:calc(var(--vh)*100);display:block}
 /* the names are written in 3D; these are for screen readers, and for a phone that cannot draw them */
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.plain h1,html:not(.js) h1{position:fixed;inset:0;width:auto;height:auto;clip-path:none;display:grid;place-items:center;font:400 min(12vw,64px)/1.3 Federo,Optima,sans-serif}
+.plain h1,html:not(.js) h1{position:fixed;inset:0;width:auto;height:auto;clip-path:none;display:grid;place-items:center;font:400 min(12vw,64px)/1.3 Elsie,Georgia,serif}
 #start{position:fixed;z-index:40;left:50%;bottom:calc(var(--vh)*6 + env(safe-area-inset-bottom));width:max(256px,min(68vw,calc(var(--vh)*38)));aspect-ratio:1000/270;translate:-50% 0;border:0;background:none;color:#5c0a1e;cursor:pointer;display:grid;place-items:center;transition:opacity .7s,visibility 0s .7s,filter .2s}
-#start img{position:absolute;inset:0;width:100%;height:100%}#start span{position:relative;font:400 max(24px,min(6.4vw,calc(var(--vh)*3.6)))/1 Federo,Optima,sans-serif;white-space:nowrap}
+#start img{position:absolute;inset:0;width:100%;height:100%}#start span{position:relative;font:400 max(24px,min(6.3vw,calc(var(--vh)*3.8)))/1 Elsie,Georgia,serif;white-space:nowrap}
 #start:active{filter:brightness(1.12)}.started #start{opacity:0;visibility:hidden;pointer-events:none}
 .stud{--in:16px;position:fixed;z-index:40;bottom:var(--in);width:max(50px,calc(var(--vh)*6.2));aspect-ratio:1;border:0;background:none;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 .started .stud{opacity:1;visibility:visible;transition:opacity 1.4s 1.2s,visibility 0s 1.2s}
@@ -25,3 +28,38 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);w
 #loader .eye>*{scale:calc(.35 + .65*var(--p))}#loader .eye>:nth-child(1){opacity:calc(var(--p)*2.2)}
 .ready #loader{opacity:0;pointer-events:none}.js:not(.ready) #start{opacity:0}
 html:not(.js) :is(#start,.stud,#veil,#loader),.plain :is(#start,.stud,#loader){display:none}
+
+/* ---- the words. Same voices, sizes and gold leaf as Parth & Parul's */
+section{position:fixed;left:0;top:0;width:100%;height:calc(var(--vh)*100);pointer-events:none;--col:min(74vw,calc(var(--vh)*38))}
+.js section{visibility:hidden}.js section.live{visibility:visible}
+.name{font:400 1em/1 Elsie,Georgia,serif;white-space:nowrap}.weds{font:400 1em/1 Elsie,Georgia,serif;color:#ffdf9e}
+.inside{position:absolute;left:50%;top:0;margin-left:calc(var(--col)/-2);width:var(--col);height:100%;padding-top:calc(var(--vh)*12.5);display:flex;flex-direction:column;align-items:center}
+.inside h2{font-size:calc(var(--col)*.225);padding:0 .1em .05em}.inside h2.long{font-size:calc(var(--col)*.2)}
+.when{margin-top:calc(var(--u)*2);white-space:nowrap}
+.day{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;margin-top:calc(var(--u)*3);font-size:max(15px,calc(var(--u)*2.5));line-height:1}.day span:first-child{text-align:right}.day span:last-child{text-align:left}
+.day b{font:400 calc(var(--u)*7.4)/.9 Tenor,Optima,sans-serif;margin:0 calc(var(--u)*2 - .045em) 0 calc(var(--u)*2);color:#ffdf9e}
+.time{margin-top:calc(var(--u)*1.8);font-size:calc(var(--u)*3.8);line-height:1.1}
+.where,.signed{white-space:nowrap;font:400 calc(var(--u)*3.8)/1.1 Elsie,Georgia,serif;color:#ffdf9e;margin-top:calc(var(--u)*2.2)}
+.ink{-webkit-mask:linear-gradient(100deg,#000 calc(var(--w,1)*130% - 30%),transparent calc(var(--w,1)*130%));mask:linear-gradient(100deg,#000 calc(var(--w,1)*130% - 30%),transparent calc(var(--w,1)*130%))}
+.foil{position:relative;--leaf:linear-gradient(#fffaf0 12%,#ffedc4 42%,#ffcb70 68%,#fff0cc 92%);--ray:#fff;text-shadow:0 .022em 0 #a3602a,0 .05em .07em rgba(28,0,8,.5)}
+.foil::after{content:attr(data-t);content:attr(data-t)/"";position:absolute;inset:0;padding:inherit;white-space:pre;text-align:center;text-shadow:none;color:transparent;background:linear-gradient(105deg,transparent 44%,var(--ray) 50%,transparent 56%) 130% 0/320% 100% no-repeat,var(--leaf);-webkit-background-clip:text;background-clip:text}
+.live .foil::after{animation:ray 6s ease-in-out calc(3s + var(--wait,0s)) infinite backwards}.day .foil{--wait:.5s}.signed.foil,#farewell .when.foil{--wait:.8s}.name~.name.foil,.weds~.name.foil{--wait:.35s}
+@keyframes ray{from{background-position:130% 0,0 0}31%,to{background-position:-30% 0,0 0}}
+.held .foil::after{animation-play-state:paused!important}
+#blessing .inside{padding-top:calc(var(--vh)*64)}.bless{font:400 max(18px,calc(var(--u)*3.3))/1.35 Elsie,Georgia,serif;color:#ffe7b4;text-wrap:balance}.kin{margin-top:calc(var(--u)*2.4);text-wrap:balance;line-height:1.5}
+#letter{--col:min(84vw,calc(var(--vh)*44))}#letter .inside{padding-top:calc(var(--vh)*14.5)}.lead{font:400 max(16px,calc(var(--u)*2.6))/1.5 Elsie,Georgia,serif}.vow{font:400 max(18px,calc(var(--u)*2.95))/1.2 Elsie,Georgia,serif;color:#ffdf9e;white-space:nowrap;margin-top:calc(var(--u)*3.2)}#letter .signed{margin-top:calc(var(--u)*3.2);font-size:max(16px,calc(var(--u)*2.9))}
+#haldi,#haldi .where,#haldi .day b{color:#5c0d1f}#haldi .foil{--leaf:linear-gradient(#8f1532 10%,#5c0d1f 50%,#7d1230 90%);--ray:#ffb03a;text-shadow:0 .025em 0 rgba(255,236,190,.75)}
+#reception .inside{padding-top:calc(var(--vh)*44.5)}
+#venue .inside h2{line-height:1.08}#map .inside{padding-top:calc(var(--vh)*9.5)}#map .when{margin-top:calc(var(--u)*1.4)}
+.map{position:absolute;left:calc(50% - var(--k)*1.56);top:calc(50% - var(--k)*1.12);width:calc(var(--k)*3.12);height:calc(var(--k)*3.48);pointer-events:auto}
+.go{white-space:nowrap;position:absolute;left:calc(50% - var(--k)*1.4);top:calc(50% + var(--k)*2.6);width:calc(var(--k)*2.8);height:max(44px,calc(var(--k)*.52));display:flex;align-items:center;justify-content:center;background:#efb352;color:#4a0a1a;font:400 max(16px,calc(var(--u)*2.1))/1 Tenor,Optima,sans-serif;text-decoration:none;pointer-events:auto}.go:active{background:#ffd184}:is(.go,.map):focus-visible{outline:3px solid #fff0d2;outline-offset:3px}
+#dress .inside{padding-top:calc(var(--vh)*9.5)}#dress dl>div{position:absolute;left:calc(50% + var(--k)*.06);top:calc(50% - var(--k)*var(--y));translate:0 -50%;text-align:left;line-height:1.2;white-space:nowrap}#dress dt{font:400 max(20px,calc(var(--u)*3.5))/1.15 Elsie,Georgia,serif;color:#ffdf9e}#dress dd{font-size:max(15px,calc(var(--u)*2.2));margin-top:.2em}
+#dress dl>:nth-child(1){--y:1.62}#dress dl>:nth-child(2){--y:.52}#dress dl>:nth-child(3){--y:-.58}#dress dl>:nth-child(4){--y:-1.68}#dress dl>:nth-child(5){--y:-2.78}
+#farewell{display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--vh)*6.5)}.couple{display:flex;flex-direction:column;align-items:center;padding:0 .4em}#farewell .name{font-size:calc(var(--u)*12.4);line-height:.98}#farewell .weds{font-size:calc(var(--u)*5.09);margin:.26em 0 .38em}
+#farewell .when{margin-top:calc(var(--u)*3.2);font:400 calc(var(--u)*4.3)/1.1 Elsie,Georgia,serif}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);width:max(216px,calc(var(--u)*37));margin-top:calc(var(--u)*4);line-height:1}.timer:empty{display:none}.timer>div{display:flex;flex-direction:column;align-items:center}.timer b{display:flex;font:400 calc(var(--u)*4.2)/1.1 Tenor,Optima,sans-serif}.timer b i{display:block;width:.64em;text-align:center;font-style:normal}.timer span{margin-top:calc(var(--u)*.5);font-size:max(12px,calc(var(--u)*1.65));color:#f3cfae}
+/* a phone held sideways: long lines run wide in place of tall */
+@media(max-height:480px){#blessing,#letter{--col:70vw}.bless,.kin{text-wrap:nowrap}.bless{font-size:17px}.lead{font-size:14px;line-height:1.35}.vow{font-size:16px;margin-top:8px}#letter .signed{font-size:14px;margin-top:7px}#letter .inside{padding-top:calc(var(--vh)*10)}.go{font-size:14px;white-space:nowrap;height:36px;width:170px;left:calc(50% - 85px)}}
+@media(prefers-reduced-motion:reduce){.foil::after{animation:none!important}}
+/* a phone that cannot draw the rooms still reads every word, one after another */
+:is(html:not(.js),.plain),:is(html:not(.js),.plain) body{height:auto;overflow:auto}:is(html:not(.js),.plain) :is(section,.inside,h1,.map,.go,#dress dl>div){position:static;visibility:visible;clip-path:none!important;height:auto;margin:0 auto;translate:0;text-align:center}:is(html:not(.js),.plain) section{padding:9vh 0}:is(html:not(.js),.plain) .inside{padding-top:0!important}:is(html:not(.js),.plain) h1{height:90vh}:is(html:not(.js),.plain) #haldi{background:#f0a832}:is(html:not(.js),.plain) :is(#scene,.map){display:none}:is(html:not(.js),.plain) .go{height:48px!important;margin-top:24px!important}:is(html:not(.js),.plain) #dress dl>div{margin-top:20px}.plain .ink{mask:none;-webkit-mask:none}

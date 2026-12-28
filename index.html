@@ -3,24 +3,101 @@
 <head>
 <meta charset="utf-8">
 <title>Yash weds Charu</title>
-<meta name="claude:search" content="A 3D wedding invitation opening for Yash and Charu. A curtain of peacock feathers parts on a moonlit terrace, a jewelled peacock opens its tail, and the view flies into one feather, which becomes a gold frame around their names. One button starts it, with music and pause buttons.">
+<meta name="claude:search" content="A 3D wedding invitation for Yash and Charu. A curtain of peacock feathers parts on a moonlit terrace, a jewelled peacock opens its tail, and the view flies into one feather, which becomes a gold frame around their names. Then come a blessing, the couple's words, five functions, the venue and map, the dress code and fireworks with a countdown. One button starts it, with music and pause buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Yash weds Charu">
 <meta name="theme-color" content="#04201f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/federo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="app.js?v=1">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="preload" href="fonts/elsie.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/tenor.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="app.js?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 <script>document.documentElement.className='js'</script>
 </head>
 <body>
 <div id="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><svg viewBox="-100 -100 200 200" aria-hidden="true"><mask id="lit" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200"><circle class="lit" r="88" pathLength="100"/></mask><g transform="rotate(-92)"><circle class="beads" r="88" pathLength="36" stroke="#0f4b46"/><g mask="url(#lit)"><circle class="beads" r="88" pathLength="36" stroke="#f2c060"/></g></g><g class="eye"><ellipse rx="50" ry="62" fill="#b67a22"/><ellipse rx="43" ry="54" cy="1" fill="#3f9d58"/><ellipse rx="36" ry="45" cy="3" fill="#f0b64a"/><ellipse rx="27" ry="34" cy="6" fill="#1fa9ae"/><path transform="translate(0 6) scale(.42)" d="M0 72C-62 44 -52 -34 -14 -26Q0 -22 0 -6Q0 -22 14 -26C52 -34 62 44 0 72Z" fill="#0b1f58"/></g></svg></div>
-<main><h1>Yash weds Charu</h1><canvas id="scene" aria-hidden="true"></canvas></main>
+<main><h1>Yash weds Charu</h1><canvas id="scene" aria-hidden="true"></canvas>
+  <!-- The blessing. To name parents and grandparents, add more <p class="kin" data-in> lines. -->
+  <section id="blessing"><div class="inside">
+    <p class="bless" data-in>With the blessings of Lord Ganesha and the love of our families</p>
+    <p class="kin" data-in>we invite you to celebrate our wedding with us</p>
+  </div></section>
+
+  <!-- A few words from the couple. Sample words: replace with their own. -->
+  <section id="letter" data-after="4.2"><div class="inside">
+    <p class="letter lead" data-in>Two feathers on different winds<br>came to rest on the same water.</p>
+    <p class="letter vow" data-in>That is how we found each other.</p>
+    <p class="signed foil" data-in>Yash &amp; Charu</p>
+  </div></section>
+
+  <!-- Every date, time, place and colour below is sample wording: edit the text here. -->
+  <section id="haldi"><div class="inside">
+    <h2 class="name foil" data-in>Haldi</h2>
+    <p class="day" data-in><span>Friday</span> <b class="foil">5</b> <span>March</span></p>
+    <p class="time" data-in><time datetime="2027-03-05T10:00">10:00 am</time></p>
+    <p class="where" data-in>Marigold Courtyard</p>
+  </div></section>
+  <section id="mehendi"><div class="inside">
+    <h2 class="name foil" data-in>Mehendi</h2>
+    <p class="day" data-in><span>Friday</span> <b class="foil">5</b> <span>March</span></p>
+    <p class="time" data-in><time datetime="2027-03-05T16:00">4:00 pm</time></p>
+    <p class="where" data-in>Neem Garden</p>
+  </div></section>
+  <section id="sangeet"><div class="inside">
+    <h2 class="name foil" data-in>Sangeet</h2>
+    <p class="day" data-in><span>Saturday</span> <b class="foil">6</b> <span>March</span></p>
+    <p class="time" data-in><time datetime="2027-03-06T19:00">7:00 pm</time></p>
+    <p class="where" data-in>Mirror Hall</p>
+  </div></section>
+  <section id="vivah"><div class="inside">
+    <h2 class="name foil" data-in>Vivah</h2>
+    <p class="day" data-in><span>Sunday</span> <b class="foil">7</b> <span>March</span></p>
+    <p class="time" data-in><time datetime="2027-03-07T17:00">5:00 pm</time></p>
+    <p class="where" data-in>Lakeside Mandap</p>
+  </div></section>
+  <section id="reception"><div class="inside">
+    <h2 class="name foil long" data-in>Reception</h2>
+    <p class="day" data-in><span>Sunday</span> <b class="foil">7</b> <span>March</span></p>
+    <p class="time" data-in><time datetime="2027-03-07T21:00">9:00 pm</time></p>
+    <p class="where" data-in>Crystal Durbar</p>
+  </div></section>
+
+  <section id="venue"><div class="inside">
+    <h2 class="name foil" data-in>Mayur<br>Mahal</h2>
+    <p class="when" data-in>Udaipur, Rajasthan</p>
+  </div></section>
+
+  <!-- data-place is what Google Maps searches for: put the real venue name and city here. -->
+  <section id="map"><div class="inside">
+    <h2 class="name foil long" data-in>Lake Road</h2>
+    <p class="when" data-in>Udaipur, Rajasthan</p>
+  </div>
+    <a class="map" data-place="Lake Pichola, Udaipur, Rajasthan" target="_blank" rel="noopener" aria-label="Open the venue in Google Maps"></a>
+    <a class="go" data-in target="_blank" rel="noopener">Open in Google Maps</a>
+  </section>
+
+  <section id="dress"><div class="inside"><h2 class="name foil long" data-in>Dress code</h2></div>
+    <dl>
+      <div data-in><dt>Haldi</dt><dd>Sunlit yellows</dd></div>
+      <div data-in><dt>Mehendi</dt><dd>Garden greens</dd></div>
+      <div data-in><dt>Sangeet</dt><dd>Rani pinks</dd></div>
+      <div data-in><dt>Vivah</dt><dd>Reds and golds</dd></div>
+      <div data-in><dt>Reception</dt><dd>Midnight blues</dd></div>
+    </dl>
+  </section>
+
+  <section id="farewell">
+    <p class="couple"><span class="name foil" data-in>Yash</span><span class="weds" data-in>weds</span><span class="name foil" data-in>Charu</span></p>
+    <p class="when foil" data-in>7 March 2027</p>
+    <!-- counts down to this moment (Indian time) -->
+    <div class="timer" role="timer" data-in data-until="2027-03-07T17:00:00+05:30"></div>
+  </section>
+</main>
 <button id="start" type="button"><img src="img/plaque.webp" alt=""><span>Let’s Celebrate</span></button>
 <button id="music" class="stud" type="button" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 56 56" aria-hidden="true"><path class="rose" d="M22.00 5.59A6.73 6.73 0 0 1 34.00 5.59A6.73 6.73 0 0 1 44.40 11.60A6.73 6.73 0 0 1 50.41 22.00A6.73 6.73 0 0 1 50.41 34.00A6.73 6.73 0 0 1 44.40 44.40A6.73 6.73 0 0 1 34.00 50.41A6.73 6.73 0 0 1 22.00 50.41A6.73 6.73 0 0 1 11.60 44.40A6.73 6.73 0 0 1 5.59 34.00A6.73 6.73 0 0 1 5.59 22.00A6.73 6.73 0 0 1 11.60 11.60A6.73 6.73 0 0 1 22.00 5.59Z"/><circle class="bead" cx="28" cy="28" r="20.6"/><g class="note"><path d="M23.6 34.4V20.6L35 18V31.8M23.6 24.6L35 22" fill="none" stroke="#ffe3a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="20.7" cy="35" rx="3.9" ry="3" transform="rotate(-18 20.7 35)" fill="#ffe3a0"/><ellipse cx="32.1" cy="32.4" rx="3.9" ry="3" transform="rotate(-18 32.1 32.4)" fill="#ffe3a0"/></g><path class="mute" d="M17.4 38.6L38.6 17.4"/><path class="mute top" d="M17.4 38.6L38.6 17.4"/></svg></button>
 <button id="play" class="stud" type="button" aria-label="Pause"><svg viewBox="0 0 56 56" aria-hidden="true"><path class="rose" d="M22.00 5.59A6.73 6.73 0 0 1 34.00 5.59A6.73 6.73 0 0 1 44.40 11.60A6.73 6.73 0 0 1 50.41 22.00A6.73 6.73 0 0 1 50.41 34.00A6.73 6.73 0 0 1 44.40 44.40A6.73 6.73 0 0 1 34.00 50.41A6.73 6.73 0 0 1 22.00 50.41A6.73 6.73 0 0 1 11.60 44.40A6.73 6.73 0 0 1 5.59 34.00A6.73 6.73 0 0 1 5.59 22.00A6.73 6.73 0 0 1 11.60 11.60A6.73 6.73 0 0 1 22.00 5.59Z"/><circle class="bead" cx="28" cy="28" r="20.6"/><path class="bars" d="M23.2 20.6V35.4M32.8 20.6V35.4" fill="none" stroke="#ffe3a0" stroke-width="4.6" stroke-linecap="round"/><path class="tri" d="M23.6 20.2L36.4 28L23.6 35.8Z" fill="#ffe3a0" stroke="#ffe3a0" stroke-width="3" stroke-linejoin="round"/></svg></button>
 <div id="veil" aria-hidden="true"></div>
-<script type="module" src="app.js?v=1" onerror="document.documentElement.className='plain'"></script>
+<script type="module" src="app.js?v=2" onerror="document.documentElement.className='plain'"></script>
 </body>
 </html>

@@ -1,42 +1,9 @@
-import * as T from 'three';
+import {T,FOV,TAN,cv,gold,gem,pearl,M,D,inst,ring,petal,gemG,ballG,HUES,plume,leaf,U,plumage,plaque,ink,soft,skyline,terrace,place} from './parts.js';
 import {TAU,clamp,mix,step,R} from './kit.js';
-const {PI,sin,cos,abs,max,min}=Math,FOV=32,TAN=Math.tan(FOV*PI/360);
-const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
-const gold=o=>new T.MeshStandardMaterial({color:0xf0b64a,metalness:1,roughness:.25,...o});
-const gem=c=>new T.MeshPhysicalMaterial({color:c,metalness:.25,roughness:.06,clearcoat:1,envMapIntensity:1.5,emissive:c,emissiveIntensity:.16,flatShading:true});
-const pearl=()=>new T.MeshPhysicalMaterial({color:0xfff1dd,roughness:.24,metalness:.05,clearcoat:1,clearcoatRoughness:.15});
-const M=(g,m,x=0,y=0,z=0,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p&&p.add(o);return o};
-const D=new T.Object3D();
-const inst=(g,m,list,p)=>{const o=new T.InstancedMesh(g,m,list.length);list.forEach((a,i)=>{D.position.set(a.x||0,a.y||0,a.z||0);D.rotation.set(a.rx||0,a.ry||0,a.rz||0);D.scale.set(a.sx??a.s??1,a.sy??a.s??1,a.sz??a.s??1);D.updateMatrix();o.setMatrixAt(i,D.matrix)});o.frustumCulled=false;p.add(o);return o};
-const ring=(n,r,f,o=0)=>[...Array(n).keys()].map(i=>{const a=(i+o)/n*TAU+PI/2;return{x:cos(a)*r,y:sin(a)*r,rz:a-PI/2,...f?.(i,a)}});
-const petal=(w,h,d=.06,b=.03)=>{const s=new T.Shape();s.moveTo(0,0);s.bezierCurveTo(w,h*.25,w*.8,h*.7,0,h);s.bezierCurveTo(-w*.8,h*.7,-w,h*.25,0,0);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:14})};
-const gemG=new T.SphereGeometry(1,9,6),ballG=new T.SphereGeometry(1,16,12);
-
-/* one feather, painted barb by barb */
-const plume=()=>cv(384,1536,(g,w,h)=>{const cx=w/2,ey=235;for(let i=0;i<1100;i++){const t=i/1100,y=52+t*(h-72),up=.55+.8*(1-t),near=max(0,1-abs(y-ey)/250),len=(48+112*Math.pow(1-t,.8)+30*near)*(.86+R(.16))*(y<ey?Math.sqrt(max(.03,1-((ey-y)/188)**2))*.78:mix(.78,1,min(1,(y-ey)/330)));for(const k of[-1,1]){const l=g.createLinearGradient(cx,0,cx+k*len,0),hue=t<.35?`${22+t*60},${116+R(40)},${84+R(34)}`:`${26+R(20)},${98+R(36)},${74+R(28)}`;l.addColorStop(0,`rgba(${150+R(50)},${120+R(30)},50,1)`);l.addColorStop(.25,`rgba(${hue},1)`);l.addColorStop(.85,`rgba(16,${116+R(50)},${104+R(46)},1)`);l.addColorStop(1,'rgba(222,176,76,.9)');g.strokeStyle=l;g.lineWidth=2.1;g.beginPath();g.moveTo(cx,y+40);g.quadraticCurveTo(cx+k*len*.5,y+20,cx+k*len,y-len*up*.55);g.stroke()}}
-  g.strokeStyle='#f3deb0';g.lineWidth=6;g.beginPath();g.moveTo(cx,h);g.lineTo(cx,ey+40);g.stroke();
-  const el=(rx,ry,dy,a,b)=>{const l=g.createRadialGradient(cx-rx*.3,ey+dy-ry*.35,2,cx,ey+dy,ry);l.addColorStop(0,a);l.addColorStop(1,b);g.fillStyle=l;g.beginPath();g.ellipse(cx,ey+dy,rx,ry,0,0,TAU);g.fill()};el(116,146,0,'#d9a33a','#8a5a16');el(100,128,3,'#8bd06a','#1f7d4c');el(84,106,8,'#f7c457','#b8701d');el(64,80,14,'#37d3cf','#0c7f92');
-  g.fillStyle='#0b1f58';g.beginPath();g.moveTo(cx,ey+72);g.bezierCurveTo(cx-62,ey+44,cx-52,ey-34,cx-14,ey-26);g.quadraticCurveTo(cx,ey-22,cx,ey-6);g.quadraticCurveTo(cx,ey-22,cx+14,ey-26);g.bezierCurveTo(cx+52,ey-34,cx+62,ey+44,cx,ey+72);g.fill();
-  // fine barbs run through the eye as well, so it is feather and not enamel
-  g.globalAlpha=.16;g.lineWidth=1.3;for(let i=0;i<170;i++){const y=ey+150-i*1.75,q=1-((y-ey)/146)**2;if(q<=0)continue;const len=112*Math.sqrt(q);for(const k of[-1,1]){g.strokeStyle=i%2?'#fff3c4':'#04201f';g.beginPath();g.moveTo(cx,y+20);g.quadraticCurveTo(cx+k*len*.5,y+8,cx+k*len,y-22);g.stroke()}}g.globalAlpha=1;
-  g.strokeStyle='rgba(255,226,150,.8)';g.lineWidth=2.5;g.beginPath();g.ellipse(cx,ey+8,84,106,0,0,TAU);g.stroke()});
-// a single feather, one unit wide and one tall, cupped and bowed; every feather in the story is this one, placed
-const leaf=()=>{const g=new T.PlaneGeometry(1,1,4,16);g.translate(0,.5,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i),x=p.getX(i);p.setZ(i,.05*t*t-abs(x)*.05)}g.computeVertexNormals();return g};
-const U={uT:{value:0},uS:{value:1}};
-const plumage=(map,n)=>{const u={uW:{value:-9},...U},m=new T.MeshStandardMaterial({map,side:2,metalness:.35,roughness:.42,envMapIntensity:.85,alphaTest:.35,alphaToCoverage:true});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute float aP;uniform float uT,uS;varying float vH,vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvH=position.y;vL=length(instanceMatrix[1].xyz);transformed.x+=(sin(uT*1.05+aP)+.4*sin(uT*2.3+aP*1.7))*.075*uS*vH*vH;transformed.z+=sin(uT*.9+aP*1.3)*.022*uS*vH*vH;');
-    s.fragmentShader='uniform float uW;varying float vH,vL;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=mix(.32,1.,smoothstep(.0,.55,vH));').replace('#include <emissivemap_fragment>','float b_=smoothstep(.75,0.,abs(vH*vL-uW));totalEmissiveRadiance+=vec3(1.,.78,.4)*b_*b_*(diffuseColor.rgb*1.5+.05);')};
-  const g=leaf();g.setAttribute('aP',new T.InstancedBufferAttribute(new Float32Array(n).map(()=>R(TAU)),1));const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);o.wave=u.uW;return o};
-const q1=new T.Quaternion,q2=new T.Quaternion,v1=new T.Vector3,v2=new T.Vector3,m4=new T.Matrix4,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1);
-
-const plaqueShape=(w,h)=>{const s=new T.Shape(),a=w/2,b=h/2,n=.16*h;s.moveTo(-a+n,-b);s.lineTo(a-n,-b);s.quadraticCurveTo(a-n,-b+n,a,-b+n);s.lineTo(a+.12*h,0);s.lineTo(a,b-n);s.quadraticCurveTo(a-n,b-n,a-n,b);s.lineTo(-a+n,b);s.quadraticCurveTo(-a+n,b-n,-a,b-n);s.lineTo(-a-.12*h,0);s.lineTo(-a,-b+n);s.quadraticCurveTo(-a+n,-b+n,-a+n,-b);return s};
-export const plaque=(w,h,face)=>{const g=new T.Group(),s=plaqueShape(w,h);M(new T.ExtrudeGeometry(s,{depth:.08,bevelSize:.05,bevelThickness:.05,bevelSegments:5}),gold(),0,0,0,g);const f=M(new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false}),face,0,0,.1,g);f.scale.set(.93,.84,1);return g};
-/* lettering in gold: it is written from left to right, and a light passes over it now and then */
-const ink=(t,px,w,h,wide,x,y,z,p,col=['#fff6d8','#f9d68a'])=>{const map=cv(w,h,g=>{g.font=`${px}px Federo`;g.textAlign='center';g.textBaseline='alphabetic';const m=g.measureText(t),l=g.createLinearGradient(0,h*.2,0,h*.8);l.addColorStop(0,col[0]);l.addColorStop(1,col[1]);g.fillStyle=l;g.fillText(t,w/2+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,h/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)});
-  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{map:{value:map},w:{value:1},s:{value:-1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;uniform float w,s;varying vec2 u;void main(){vec4 c=texture2D(map,u);float b=smoothstep(.13,0.,abs(u.x+u.y*.18-s));gl_FragColor=vec4(c.rgb,c.a*(1.-smoothstep(w*1.2-.2,w*1.2,u.x)));gl_FragColor.rgb+=vec3(.35,.32,.26)*b*c.a;\n#include <colorspace_fragment>\n}'});
-  const o=new T.Mesh(new T.PlaneGeometry(wide,wide*h/w),m);o.position.set(x,y,z);o.renderOrder=9;p.add(o);return m.uniforms};
-const soft=()=>cv(256,256,(g,w)=>{const l=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);for(let i=0;i<=12;i++){const t=i/12;l.addColorStop(t,`rgba(0,0,0,${(1-t)**2*(1+2*t)})`)}g.fillStyle=l;g.fillRect(0,0,w,w)});
-
+import {rooms,ORDER,maps} from './scenes.js';
+// when each scene takes over from the last, in seconds
+const LAST=[11.5,14,10.5,11.5,10.5,10.5,10.5,10.5,12.5,12.5];export const AT=LAST.reduce((a,d)=>[...a,a.at(-1)+d],[22.4]),END=AT.at(-1)+17,HALF=1.95;const glide=(a,b,t)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x)};
+const {PI,sin,cos,abs,max,min}=Math;
 const medal=(p,r)=>{const g=new T.Group();
   M(new T.TorusGeometry(r,r*.075,20,110),gold(),0,0,.06,g);
   M(new T.CircleGeometry(r,90),new T.MeshBasicMaterial({toneMapped:false,map:cv(512,512,(c,w)=>{const l=c.createRadialGradient(w/2,w*.42,10,w/2,w/2,w/2);l.addColorStop(0,'#143a78');l.addColorStop(.6,'#0b2257');l.addColorStop(1,'#061338');c.fillStyle=l;c.fillRect(0,0,w,w)})}),0,0,.07,g);
@@ -62,24 +29,17 @@ const peacock=p=>{const g=new T.Group(),cu=new T.CatmullRomCurve3([[0,-1.2,.1],[
   for(const k of[-1,1]){M(new T.CylinderGeometry(.045,.055,.5,10),gold({color:0xd9a86a,roughness:.5}),k*.24,-1.38,.36,g);for(let i=-1;i<2;i++){const f=M(ballG,gold({color:0xd9a86a,roughness:.5}),k*.24+i*.075,-1.6,.47,g);f.scale.set(.034,.034,.14);f.rotation.y=i*.5}}
   p.add(g);return{g,hd,crest,mant}};
 
-/* the palace asleep across the lake, and the marble terrace */
-const skyline=()=>cv(2048,512,(g,w,h)=>{const dome=(x,b,r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-r,b);g.bezierCurveTo(x-r*1.25,b-r*.9,x-r*.3,b-r*1.15,x,b-r*1.75);g.bezierCurveTo(x+r*.3,b-r*1.15,x+r*1.25,b-r*.9,x+r,b);g.fill();g.fillRect(x-1.5,b-r*2.1,3,r*.5);g.beginPath();g.arc(x,b-r*1.85,r*.09,0,TAU);g.fill()},win=(x,y,s,on)=>{g.fillStyle=on?'#ffcf78':'#0c3b3c';g.beginPath();g.moveTo(x-s,y);g.lineTo(x-s,y-s*2);g.quadraticCurveTo(x-s*.8,y-s*3,x,y-s*3.6);g.quadraticCurveTo(x+s*.8,y-s*3,x+s,y-s*2);g.lineTo(x+s,y);g.fill()};
-  const block=(x,ww,t,c,lit)=>{g.fillStyle=c;g.fillRect(x,t,ww,h-t);for(let k=0;k<ww/14-1;k++){g.beginPath();g.arc(x+7+k*14,t,6,PI,TAU);g.fill()}g.fillStyle='rgba(240,190,100,.28)';g.fillRect(x,t+10,ww,2);for(let y=t+52;y<h-6;y+=46)for(let q=x+20;q<x+ww-12;q+=30)win(q,y,6,R()<lit)};
-  const row=(base,c,n,lit)=>{for(let i=0;i<n;i++){const ww=w/n,x=i*ww,t=base-R(80,0);block(x-2,ww+4,t,c,lit);if(i%2){const r=R(30,20);for(const k of[-1,1]){g.fillStyle=c;g.fillRect(x+ww/2+k*r*.8-2,t-30,4,32)}g.fillRect(x+ww/2-r*1.1,t-32,r*2.2,5);dome(x+ww/2,t-31,r,c)}}};
-  row(330,'#0b4a48',13,.3);block(w/2-300,600,270,'#0a4241',.6);dome(w/2,271,92,'#0a4241');for(const k of[-1,1]){block(w/2+k*240-38,76,205,'#0a4241',.7);dome(w/2+k*240,206,40,'#0a4241')}row(420,'#073433',17,.42)});
-const terrace=()=>cv(1024,1024,(g,w)=>{g.translate(w/2,w/2);g.fillStyle='#0b3f3b';g.fillRect(-w/2,-w/2,w,w);const p=(n,r0,r1,wd,c,o=0)=>{g.fillStyle=c;for(let i=0;i<n;i++){g.save();g.rotate((i+o)/n*TAU);g.beginPath();g.moveTo(0,-r0);g.quadraticCurveTo(wd,-(r0+r1)/2,0,-r1);g.quadraticCurveTo(-wd,-(r0+r1)/2,0,-r0);g.fill();g.restore()}},c=(r,l,s)=>{g.strokeStyle=s;g.lineWidth=l;g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()};p(24,190,330,32,'#e9d3a2');p(24,200,318,22,'#17635a');p(24,240,300,9,'#e9d3a2');c(178,8,'#e0a94c');c(342,5,'#e0a94c');p(48,352,404,14,'#c98c3a');c(414,5,'#e0a94c');p(36,424,498,28,'#e9d3a2');p(36,432,488,18,'#0b3f3b');c(506,6,'#e0a94c')});
-
-export const build=canvas=>{
+export const build=async(canvas,rest)=>{
   const rn=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1.08;
   const S=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,.05,90);S.background=new T.Color(0x04201f);
   {const s=new T.Scene();s.background=new T.Color(0x1a0d08);const p=(x,y,z,w,h,...c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(...c),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};p(0,7,3,7,2,9,6.6,3.6);p(-7,2,3,1.4,6,9,6.6,3.6);p(7,1,4,1,6,6.3,4.6,2.5);p(3,3,8,2,1,8,7,6);p(-3,-6,4,8,2,1.2,2.2,2.4);p(0,1,9,5,3,1.15,.8,.42);p(0,0,-8,9,2,3.1,2.3,1.2);for(let i=0;i<14;i++)p(R(8,-8),R(8,-3),R(8,2),.25,.25,14,11,7);const g=new T.PMREMGenerator(rn);S.environment=g.fromScene(s,.015).texture;g.dispose()}
   const sun=new T.DirectionalLight(0xffdfb0,2.5);sun.position.set(-3,6,8);S.add(sun);
-  const map=plume(),shade=new T.MeshBasicMaterial({map:soft(),transparent:true,depthWrite:false,opacity:.6});
+  const map=plume(HUES.green),shade=new T.MeshBasicMaterial({map:soft(),transparent:true,depthWrite:false,opacity:.6});
 
   /* --- the curtain of feathers, with the greeting hung in front --- */
   const front=new T.Group();S.add(front);const ROWS=14,COLS=21,cur=plumage(map,ROWS*COLS);front.add(cur);
   const seat=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const i=c-(COLS-1)/2+(r%2)/2-.25;seat.push({x:i*.98,y:8+r*-1.06,z:-r*.1-abs(i)*.006,k:i<0?-1:1,far:abs(i),r,rz:PI+clamp(i*.03,-.12,.12)});cur.setColorAt(seat.length-1,new T.Color().setScalar(1-(r%2)*.13))}
-  const sign=new T.Group();front.add(sign);const pl=plaque(3.2,1.25,new T.MeshStandardMaterial({color:0x6d0c2a,roughness:.45,metalness:.1}));pl.scale.setScalar(.74);sign.add(pl);const hello=ink('Welcome',240,1100,360,2.95,0,.0,.2,pl);for(const k of[-1,1]){inst(ballG,k<0?gold():gold(),[...Array(48).keys()].map(i=>({x:k*.9,y:.52+i*.115,z:.08,s:i%4?.036:.058})),sign);const t=new T.Group();t.position.set(k*.9,-.46,.08);sign.add(t);inst(ballG,pearl(),[0,1,2].map(i=>({y:-.09-i*.1,s:.045})),t);const q=M(gemG,gem(k<0?0x0aa58c:0x0aa58c),0,-.47,0,t);q.scale.set(.07,.12,.06)}
+  const sign=new T.Group();front.add(sign);const pl=plaque(3.2,1.25,new T.MeshStandardMaterial({color:0x6d0c2a,roughness:.45,metalness:.1}));pl.scale.setScalar(.74);sign.add(pl);const hello=ink('Welcome',.62,0,0,.2,pl);for(const k of[-1,1]){inst(ballG,k<0?gold():gold(),[...Array(48).keys()].map(i=>({x:k*.9,y:.52+i*.115,z:.08,s:i%4?.036:.058})),sign);const t=new T.Group();t.position.set(k*.9,-.46,.08);sign.add(t);inst(ballG,pearl(),[0,1,2].map(i=>({y:-.09-i*.1,s:.045})),t);const q=M(gemG,gem(k<0?0x0aa58c:0x0aa58c),0,-.47,0,t);q.scale.set(.07,.12,.06)}
   const cast=M(new T.PlaneGeometry(4.2,2.3),shade,.12,-.2,-.22,sign);
 
   /* --- the terrace by the lake, under the moon --- */
@@ -103,29 +63,53 @@ export const build=canvas=>{
   /* --- the heart of one feather becomes the frame for their names --- */
   const KK=.17,heart=new T.Group();heart.position.set(...EYE);S.add(heart);const HR=[[44,9.2,1.7,-.95,.6],[40,6.9,1.45,-.8,.68],[34,5,1.25,-.62,.78],[30,3.9,1.12,-.46,.86],[26,3,1,-.3,.94],[22,2.3,.82,-.15,1]],rays=[];HR.forEach(([n,L,wd,z,t],r)=>{for(let i=0;i<n;i++)rays.push({a:(i+(r%2)/2)/n*TAU,L:L-.55,wd,z:z+(i%2)*.012,t,r})});const sunb=plumage(map,rays.length);heart.add(sunb);rays.forEach((f,i)=>sunb.setColorAt(i,new T.Color().setScalar(f.t)));
   const med=new T.Group();heart.add(med);medal(med,1.42);const mb=M(new T.CircleGeometry(1.5,80),shade,0,-.05,-.03,med);mb.scale.setScalar(1.35);
-  const words=[ink('Yash',330,900,460,1.52,0,.46,.2,med),ink('weds',150,500,240,.92,0,.0,.2,med,['#ffe2a6','#f3bf74']),ink('Charu',330,1000,460,1.68,0,-.47,.2,med)];
+  const words=[ink('Yash',.6,0,.475,.2,med),ink('weds',.246,0,0,.2,med,'#ffdf9e'),ink('Charu',.6,0,-.475,.2,med)];
 
   /* gold dust that rises as the train opens */
   const DN=150,dust=new Float32Array(DN*3),seed=[...Array(DN)].map(()=>[R(3.2,-3.2),R(1),R(1.8,-.2),R(TAU),R(1,.5)]);const motes=pts(dust,.075,0xffd98a);S.add(motes);
 
+  /* fire in the night sky: every spark is worked out on the graphics chip from its shell's age */
+  const SH=8,SP=110,fg=new T.BufferGeometry(),fd=new Float32Array(SH*SP*4);for(let i=0;i<SH*SP;i++){const z=R(1,-1),a=R(TAU),k=Math.sqrt(1-z*z);fd.set([cos(a)*k,sin(a)*k,Math.floor(i/SP),R(1)],i*4)}fg.setAttribute('position',new T.BufferAttribute(new Float32Array(SH*SP*3),3));fg.setAttribute('q',new T.BufferAttribute(fd,4));
+  const fu={s:{value:[...Array(SH)].map(()=>new T.Vector4(0,0,-1,1))},c:{value:[...Array(SH)].map(()=>new T.Color())},z:{value:1}},fw=new T.Points(fg,new T.ShaderMaterial({uniforms:fu,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`uniform vec4 s[${SH}];uniform vec3 c[${SH}];uniform float z;attribute vec4 q;varying vec4 v;void main(){int i=int(q.z+.5);vec4 S=s[0];vec3 C=c[0];for(int j=0;j<${SH};j++)if(j==i){S=s[j];C=c[j];}float a=S.z,b=a-.85;vec3 p;float o,g=1.;if(b<0.){float f=max(0.,a/.85-q.w*.10);p=vec3(S.x+sin(f*9.)*.03,mix(-1.5,S.y,1.-(1.-f)*(1.-f)),0.);o=step(0.,a)*step(.8,q.w+.0)*(q.w-.3)*.8;g=.7;}else{float e=1.-exp(-b*2.1);p=vec3(S.xy+q.xy*S.w*e*(.82+.18*q.w)-vec2(0.,b*b*.22),0.);o=smoothstep(2.6,.7,b)*(1.-.5*smoothstep(1.,2.4,b)*step(.5,fract(q.w*37.+b*7.)));g=1.15-.25*b;}v=vec4(mix(vec3(1.,.95,.8),C,smoothstep(-.05,.45,b)),o);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.,z*g*(.7+q.w*.6));}`,fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(v.rgb,v.a*smoothstep(.5,.12,d));\n#include <colorspace_fragment>\n}'}));fw.frustumCulled=false;fw.position.z=-9;fw.visible=false;S.add(fw);const FC=[0xffc94f,0xff5d8f,0x4fe0d2,0xffe9b8,0xff7a3c,0x8fe08a],fired=[];
+
+  /* between two scenes a ring of feathers closes over the first and opens on the next */
+  const IR=[14,20,26,32,38,44,50,56],blades=[];IR.forEach((n,r)=>{for(let i=0;i<n;i++)blades.push({a:(i+(r%2)/2)/n*TAU,r,z:r*.12})});const iris=new T.Group();iris.scale.setScalar(1/6);S.add(iris);const ib=plumage(map,blades.length);iris.add(ib);ib.position.z=-6;ib.renderOrder=20;blades.forEach((f,i)=>ib.setColorAt(i,new T.Color().setScalar(1-(f.r%2)*.14)));
+  const iu={r:{value:1},c:{value:new T.Color(0x04201f)}},ip=M(new T.PlaneGeometry(60,30),new T.ShaderMaterial({uniforms:iu,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 p;uniform float r;uniform vec3 c;void main(){if(length(p)<r)discard;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}),0,0,-7.4,iris);
+  const fire=new T.PointLight(0xff8a30,0,7,1.4);S.add(fire);
+  const room=await rooms(map,await new T.TextureLoader().loadAsync('img/map.webp').then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}),rest);ORDER.forEach(k=>S.add(room[k].g));
+
   let W=1,H=1,F=1,FH=1,dpr=min(devicePixelRatio||1,2);
   const size=(w,h)=>{W=w;H=h;const a=w/h;cam.aspect=a;cam.updateProjectionMatrix();rn.setPixelRatio(dpr);rn.setSize(w,h,false);F=max(1,.45/a);FH=max(10.6,1.42*1.2/(TAN*a));sign.scale.setScalar(min(1,1.62*a*TAN*12.4/1.0/1.62));};
-  const place=(o,i,a,tilt,r0,z,wd,L,twist=0)=>{q1.setFromAxisAngle(X,tilt).multiply(q2.setFromAxisAngle(Z,a));v1.set(0,r0,z).applyQuaternion(q1);if(twist)q1.multiply(q2.setFromAxisAngle(Y,twist));m4.compose(v1,q1,v2.set(wd,L,L));o.setMatrixAt(i,m4)};
   let still=false;
-  /* t: where the story stands, in seconds. c: the breathing clock, which never needs the story */
-  const draw=(t,c)=>{U.uT.value=c;U.uS.value=still?0:1-step(9.8,11.6,t)+step(14,16,t)*.55;
+  /* the terrace, the bird and its train, at a moment of their story */
+  const terraceAt=(t,c,low)=>{const open=step(4.6,9,t);train.forEach((f,i)=>{const d=f.e*.55+f.r*.16,o=step(4.4+d,8.1+d,t),sp=mix(.1,1,o),rat=(still?0:1)*sin(c*34+i*2.1)*.007*step(8.2,8.9,t)*(1-step(9.4,10.3,t));place(fan,i,f.a*sp+rat,mix(-1.38,0,step(4.4+f.r*.1,7.6+f.r*.1,t)),.12,f.z,f.wd*mix(.62,1,o),f.L*mix(.8,1,o))});fan.instanceMatrix.needsUpdate=true;fan.wave.value=mix(-1,6.5,step(8,10.6,t));
+      const b=still?0:1;pk.g.scale.set(1+b*sin(c*1.5)*.006,1+b*sin(c*1.5+.6)*.004,1);pk.hd.rotation.set(b*sin(c*.8)*.04-.05*open,mix(.95,-.42,step(3.4,6.8,t))+b*sin(c*.47)*.1+.34*step(8.6,10.2,t),b*sin(c*.6)*.03);pk.mant.scale.setScalar(mix(.72,1.05,open));pk.crest.rotation.z=b*sin(c*1.7)*.05;pk.crest.scale.x=mix(.45,1,open);
+      moon.position.y=halo.position.y=low??mix(1.4,2.9,step(1,8,t));for(let i=0;i<lamps.length;i++){D.position.set(lamps[i][0],-2.62,lamps[i][1]);D.rotation.set(0,0,b*sin(c*5+i*1.9)*.07);D.scale.set(1,1+b*sin(c*7.3+i*2.7)*.09,1);D.updateMatrix();flame.setMatrixAt(i,D.matrix)}flame.instanceMatrix.needsUpdate=true};
+  const opening=(t,c)=>{U.uS.value=still?0:1-step(9.8,11.6,t)+step(14,16,t)*.55;
     const part=t<6,room=t<14.7,deep=t>10.4;front.visible=part;night.visible=t>.3&&room;heart.visible=deep;
     // the camera: near the curtain, on to the terrace, then into one feather
-    const go=step(1.4,7.2,t),dive=step(10.5,14.6,t);const D0=21.4*mix(1,F,.0)+(F-1)*12.4,D1=9+(14.7-9)*1+(F-1)*14.7;let cy=mix(0,1.5,go),cz=mix(D0,D1,go),ly=mix(0,1,go);cam.up.set(0,1,0);
+    const go=glide(1,8,t),dive=glide(10.2,15,t)*.35+step(10.2,15,t)*.65;const D0=21.4*mix(1,F,.0)+(F-1)*12.4,D1=14.7*F*(1-.05*glide(5,13.5,t));let cy=mix(0,1.5,go),cz=mix(D0,D1,go),ly=mix(0,1,go);cam.up.set(0,1,0);
     if(dive>0){const z0=D1-EYE[2],z1=FH*KK;cz=EYE[2]+.5*dive+z0*(z1/z0)**dive;const s=1-(1-dive)**2.2;cy=mix(1.5,EYE[1],s);ly=mix(1,EYE[1],s)}cam.position.set(0,cy,cz);cam.lookAt(0,ly,dive>0?EYE[2]:0);
     if(part){front.position.z=9;const up=step(0,2.6,t),sw=still?0:sin(c*.9)*.022+sin(c*.53)*.012;sign.position.set(0,.62+up*7,1.0);sign.rotation.set(still?0:sin(c*.7)*.03,still?0:sin(c*.6)*.07,sw*(1+up*1.5));sign.visible=up<.999;hello.s.value=((c*.22)%1.6)*1.0-.15;
       const half=TAN*(D1-9)*cam.aspect+1.6;seat.forEach((s,i)=>{const o=step(.4+min(6,s.far)*.1+s.r*.045,4.7+min(6,s.far)*.1+s.r*.045,t),x=s.x+s.k*o*(half+1.2+max(0,6-s.far)*.12);D.position.set(x,s.y,s.z+o*.4);D.rotation.set(0,s.k*o*.55,s.rz+s.k*o*(.34+.02*s.r));D.scale.set(1.42,3.9,3.9);D.updateMatrix();cur.setMatrixAt(i,D.matrix)});cur.instanceMatrix.needsUpdate=true;cur.wave.value=still?-9:(c*.75%7)-1.2}
-    if(night.visible){const open=step(4.6,9,t);train.forEach((f,i)=>{const d=f.e*.55+f.r*.16,o=step(4.4+d,8.1+d,t),sp=mix(.1,1,o),rat=(still?0:1)*sin(c*34+i*2.1)*.007*step(8.2,8.9,t)*(1-step(9.4,10.3,t));place(fan,i,f.a*sp+rat,mix(-1.38,0,step(4.4+f.r*.1,7.6+f.r*.1,t)),.12,f.z,f.wd*mix(.62,1,o),f.L*mix(.8,1,o))});fan.instanceMatrix.needsUpdate=true;fan.wave.value=mix(-1,6.5,step(8,10.6,t));
-      const b=still?0:1;pk.g.scale.set(1+b*sin(c*1.5)*.006,1+b*sin(c*1.5+.6)*.004,1);pk.hd.rotation.set(b*sin(c*.8)*.04-.05*open,mix(.95,-.42,step(3.4,6.8,t))+b*sin(c*.47)*.1+.34*step(8.6,10.2,t),b*sin(c*.6)*.03);pk.mant.scale.setScalar(mix(.72,1.05,open));pk.crest.rotation.z=b*sin(c*1.7)*.05;pk.crest.scale.x=mix(.45,1,open);
-      moon.position.y=halo.position.y=mix(1.4,2.9,step(1,8,t));for(let i=0;i<lamps.length;i++){D.position.set(lamps[i][0],-2.62,lamps[i][1]);D.rotation.set(0,0,b*sin(c*5+i*1.9)*.07);D.scale.set(1,1+b*sin(c*7.3+i*2.7)*.09,1);D.updateMatrix();flame.setMatrixAt(i,D.matrix)}flame.instanceMatrix.needsUpdate=true}
+    if(night.visible)terraceAt(t,c);
     if(deep){const o=step(11.2,13.4,t);med.scale.setScalar(max(.0001,o));heart.scale.setScalar(KK);heart.position.z=EYE[2]+.5*step(11.2,12.8,t);rays.forEach((f,i)=>{const g=step(12.1+(5-f.r)*.2,14.1+(5-f.r)*.3,t),nap=still?0:sin(c*.8-f.L*.8)*.012*g;place(sunb,i,f.a+(1-g)*.42+nap,0,.55*o,f.z,max(.0001,f.wd*g),max(.0001,f.L*g))});sunb.instanceMatrix.needsUpdate=true;sunb.wave.value=t>16&&!still?((t>17.9?c:0)*1.5%14)-1:-9;
       words[0].w.value=step(14.5,15.9,t);words[1].w.value=step(15.5,16.4,t);words[2].w.value=step(16,17.6,t);const s=still?-1:(c*.42%4.2)-.4;words[0].s.value=s;words[1].s.value=s-.5;words[2].s.value=s-.8}
     sun.position.set(-3+(still?0:sin(c*.35)*2.6),6,8);
     const da=step(4.6,7,t)*(1-step(12.2,13.4,t));motes.visible=da>.01;if(motes.visible){motes.material.opacity=da*.9;for(let i=0;i<DN;i++){const s=seed[i],y=(s[1]+c*.045*s[4])%1;dust[i*3]=s[0]+sin(c*.5+s[3])*.25;dust[i*3+1]=-2.4+y*7;dust[i*3+2]=s[2]}motes.geometry.attributes.position.needsUpdate=true}
-    rn.render(S,cam)};
-  return{draw,size,calm:v=>{still=v},soften(){if(dpr<=1)return false;dpr=max(1,dpr*.82);size(W,H);return true},async warm(){for(const v of[front,night,heart])v.visible=true;motes.visible=true;await rn.compileAsync(S,cam);for(const t of[0,3,8,12.6,18]){draw(t,1);await new Promise(r=>setTimeout(r))}},rn,S,cam}};
+  };
+  const base=()=>14.65*F;
+  const chamber=(k,l,c,d)=>{const q=room[k],D0=base(),flat=k==='map'||k==='dress',go=1+.17*Math.pow(1-clamp((l+HALF)/(HALF+4.6)),3)-(flat?0:.022*l/d)-.13*Math.pow(clamp((l-d+HALF)/(2*HALF)),2),sway=still||flat?0:1;cam.up.set(0,1,0);cam.position.set(sin(c*.21)*.16*sway,flat?0:1.7,D0*go);cam.lookAt(0,flat?0:-.06,0);U.uS.value=still?0:1;q.g.visible=true;q.draw(l,c,2*TAN*D0*cam.aspect+1);if(k==='vivah'){fire.position.set(...q.fire);fire.intensity=step(1,3.4,l)*(4+(still?0:sin(c*9)*.5+sin(c*15.7)*.35))}};
+  const farewell=(l,c,on)=>{night.visible=motes.visible=true;U.uS.value=still?0:1;const D0=24.4*F*(1+.12*Math.pow(1-clamp((l+HALF)/(HALF+7)),3)),y=3.78+(F-1)*1.3;cam.up.set(0,1,0);cam.position.set(still?0:sin(c*.17)*.2,y+.7,D0);cam.lookAt(0,y,0);terraceAt(3+l,c,-1.1);fw.visible=l>.5;fu.z.value=.12*H*dpr/(2*TAN*(D0+9));
+    const hw=min(9,TAN*(D0+9)*cam.aspect*.82);for(let i=0;i<SH;i++){const P=4.1+i*.31,u=(c*.92)/P+i*.618,k=Math.floor(u),a=(u-k)*P,h=n=>{const x=sin(n*127.1+i*311.7+k*74.7)*43758.5453;return x-Math.floor(x)},x=(h(1)*2-1)*hw,s=fu.s.value[i],ok=l-a>3.2||s.z>0&&fired[i]===k;if(l-a>3.2)fired[i]=k;s.set(x,5.8+h(2)*6,ok&&!still?a:-1,1.9+h(3)*1.2);fu.c.value[i].setHex(FC[Math.floor(h(4)*FC.length)]);if(ok&&on&&a>.85&&a<1.05&&fired[i+SH]!==k){fired[i+SH]=k;api.boom?.(x/hw,.55+h(5)*.45)}}};
+  const api={};let shown=-1;
+  /* t: where the story stands, in seconds. c: the breathing clock, which never needs the story */
+  const draw=(t,c,on)=>{U.uT.value=c;let i=-1;while(i<AT.length-1&&t>=AT[i+1])i++;const l=i<0?t:t-AT[i];
+    front.visible=night.visible=heart.visible=motes.visible=fw.visible=false;fire.intensity=0;ORDER.forEach(k=>{room[k].g.visible=false});
+    if(i<0){opening(t,c);const p=clamp((t-AT[0]+HALF)/HALF);cam.position.z-=(cam.position.z-EYE[2]-.5)*.2*p*p}else if(i<ORDER.length)chamber(ORDER[i],l,c,LAST[i]);else farewell(l,c,on);
+    // the ring: R is how wide it stands open
+    const n=AT.findIndex(a=>abs(t-a)<HALF);api.hole=null;iris.visible=n>=0;if(n>=0){const x=(t-AT[n])/HALF,far=Math.hypot(1,cam.aspect)*TAN*6+.35,e=glide(0,1,abs(x)),rr=far*(e*.72+Math.pow(abs(x),1.7)*.28),key=n<ORDER.length?room[ORDER[n]].hue:'green';ib.material.map=maps[key];if(shown!==key){shown=key;iu.c.value.setHex({green:0x06302a,haldi:0x7a3a06,mehendi:0x14300f,sangeet:0x3c0724,vivah:0x3a050d,night:0x05173a}[key])}
+      iris.position.copy(cam.position);iris.quaternion.copy(cam.quaternion);iu.r.value=(rr+.42)*7.4/6;blades.forEach((f,j)=>{const o=f.r*.46+max(0,rr)*(1+f.r*.05)-.1*clamp(1-rr*2);place(ib,j,f.a+PI+x*(.5-f.r*.03),0,-(o+1.5),f.z,.62,1.5,.2)});ib.instanceMatrix.needsUpdate=true;api.hole=max(0,rr+.1)/(TAN*6)*H/2}
+    api.scene=i;api.local=l;api.unit=H/(2*TAN*base());rn.render(S,cam)};
+
+  return Object.assign(api,{draw,size,calm:v=>{still=v},soften(){if(dpr<=1)return false;dpr=max(1,dpr*.82);size(W,H);return true},async warm(){for(const v of S.children)v.visible=true;await rn.compileAsync(S,cam);for(const t of[0,3,8,12.6,18,...AT.map(a=>a+.6),END]){draw(t,1);await rest()}draw(0,0)},unit0:()=>H/(2*TAN*14.65*F),rn,S,cam})};
